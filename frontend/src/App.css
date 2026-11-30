@@ -447,3 +447,236 @@ footer {
   overflow-wrap: break-word;
   vertical-align: middle;
 }
+
+
+/* Sodobnejši videz gumbov */
+button {
+  border: none;
+  border-radius: 10px;
+  padding: 10px 16px;
+  font-weight: 600;
+  transition: background 0.2s ease, transform 0.2s ease, box-shadow 0.2s ease;
+}
+
+button:hover {
+  transform: translateY(-1px);
+}
+
+button:active {
+  transform: translateY(0);
+}
+
+button:focus-visible {
+  outline: 3px solid #176b5240;
+  outline-offset: 3px;
+}
+
+/* Glavni zeleni gumbi */
+.gumb-glavni {
+  background: #176b52;
+  color: white;
+  box-shadow: 0 3px 8px #176b5225;
+}
+
+.gumb-glavni:hover {
+  background: #105640;
+  box-shadow: 0 5px 12px #176b5235;
+}
+
+/* Gumbi za preklic */
+.gumb-preklic {
+  background: #edf1f5;
+  color: #39485c;
+}
+
+.gumb-preklic:hover {
+  background: #dfe6ed;
+}
+
+/* Urejanje in brisanje */
+.gumb-uredi:hover {
+  background: #d9e6ff;
+}
+
+.gumb-izbrisi:hover {
+  background: #ffe0de;
+}
+
+
+/* Navigacija */
+.navigacija {
+  display: flex;
+  gap: 10px;
+  margin: 30px 0 25px;
+  padding: 6px;
+  width: fit-content;
+  background: #e9eee9;
+  border-radius: 13px;
+}
+
+.navigacija-gumb {
+  padding: 11px 22px;
+  border: none;
+  border-radius: 9px;
+  background: transparent;
+  color: #647367;
+  font-size: 14px;
+  font-weight: 600;
+  transition: all 0.2s ease;
+}
+
+.navigacija-gumb:hover {
+  background: #dce8df;
+  color: #176b52;
+}
+
+.navigacija-gumb.aktiven {
+  background: #176b52;
+  color: white;
+  box-shadow: 0 3px 8px #176b5230;
+}
+
+.navigacija-gumb.aktiven:hover {
+  background: #105640;
+  color: white;
+}
+
+
+/* Prijava in registracija */
+.avtentikacija {
+  width: 100%;
+  max-width: 440px;
+  margin: 70px auto;
+  padding: 35px;
+  background: white;
+  border: 1px solid #e8edf3;
+  border-radius: 20px;
+  box-shadow: 0 10px 35px #1c2d4412;
+}
+
+.avtentikacija h1 {
+  margin: 0 0 10px;
+  color: #202b3c;
+  font-size: 28px;
+  font-weight: 700;
+  letter-spacing: normal;
+}
+
+.avtentikacija > p {
+  margin-bottom: 25px;
+  color: #7b8797;
+  font-size: 14px;
+}
+
+.avtentikacija form label {
+  margin: 16px 0 8px;
+}
+
+.avtentikacija form input {
+  padding: 13px 14px;
+  border-radius: 10px;
+  background: #fbfcfd;
+}
+
+.avtentikacija form button {
+  margin-top: 24px;
+  padding: 14px;
+  background: #176b52;
+  color: white;
+  font-weight: 700;
+}
+
+.avtentikacija form button:hover {
+  background: #105640;
+}
+
+.avtentikacija .povezava {
+  margin-top: 22px;
+  text-align: center;
+  color: #7b8797;
+  font-size: 14px;
+}
+
+.avtentikacija .povezava button {
+  margin-left: 5px;
+  padding: 5px 8px;
+  background: transparent;
+  color: #176b52;
+  font-weight: 700;
+}
+
+.avtentikacija .povezava button:hover {
+  background: #e5f5ed;
+}
+
+.avtentikacija .napaka {
+  margin-top: 15px;
+  color: #bf4141;
+  font-size: 13px;
+}
+
+.avtentikacija .uspeh {
+  margin-top: 15px;
+  color: #176b52;
+  font-size: 13px;
+}
+
+@media (max-width: 500px) {
+  .avtentikacija {
+    margin: 35px auto;
+    padding: 25px 20px;
+  }
+}
+
+
+/* Prijavljen uporabnik in odjava */
+.uporabnik-glava {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.uporabnik-ime {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 9px 13px;
+  border-radius: 30px;
+  background: #e5f5ed;
+  color: #176b52;
+  font-size: 13px;
+  font-weight: 600;
+}
+
+.uporabnik-pika {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: #20a36f;
+}
+
+.gumb-odjava {
+  padding: 9px 15px;
+  border: 1px solid #e8dada;
+  border-radius: 9px;
+  background: white;
+  color: #a94444;
+  font-size: 13px;
+  font-weight: 600;
+}
+
+.gumb-odjava:hover {
+  background: #fff0ef;
+  border-color: #efcaca;
+}
+
+@media (max-width: 600px) {
+  .glava {
+    flex-wrap: wrap;
+  }
+
+  .uporabnik-glava {
+    width: 100%;
+    justify-content: space-between;
+  }
+}

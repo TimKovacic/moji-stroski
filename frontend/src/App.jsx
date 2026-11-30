@@ -2,6 +2,9 @@ import { useState, useEffect } from 'react'//useState Reactu pove, katere podatk
 import api from './services/api'
 import { proracunApi } from './services/api'
 import './App.css'
+import Prijava from './pages/Prijava'
+import Registracija from './pages/Registracija'
+import { prijavaApi } from './services/api'
 
 //pridobivanje danasnjega datuma
 function danesnjiDatum() {
@@ -14,6 +17,9 @@ function danesnjiDatum() {
 }
 
 function App() {
+  const [prijavljenaOseba, setPrijavljenaOseba] = useState(null);
+  const [prikazAvtentikacije, setPrikazAvtentikacije] = useState('prijava');
+  const [preverjanjeSeje, setPreverjanjeSeje] = useState(true);
   const [stroski, setStroski] = useState([])
   const [aktivnaStran, setAktivnaStran] = useState('stroski')
   
@@ -41,14 +47,41 @@ function App() {
   const [napakaAnalize, setNapakaAnalize] = useState('')
 
   useEffect(() => {
-    naloziStroske()
-  }, [])
+    if (prijavljenaOseba) {
+      naloziStroske();
+    }
+  }, [prijavljenaOseba]);
 
   useEffect(() => {
-    if (aktivnaStran === 'proracuni') {
-      naloziProracune()
+    const preveriPrijavo = async () => {
+      try {
+        const odgovor = await prijavaApi.get('/prijava/trenutna');
+        setPrijavljenaOseba(odgovor.data);
+      } catch (error) {
+        setPrijavljenaOseba(null);
+      } finally {
+        setPreverjanjeSeje(false);
+      }
+    };
+
+    preveriPrijavo();
+  }, []);
+
+  useEffect(() => {
+    if (prijavljenaOseba && aktivnaStran === 'proracuni') {
+      naloziProracune();
     }
-  }, [aktivnaStran])
+  }, [aktivnaStran, prijavljenaOseba]);
+
+  const handleOdjava = async () => {
+    try {
+      await prijavaApi.post('/prijava/odjava');
+      setPrijavljenaOseba(null);
+      setPrikazAvtentikacije('prijava');
+    } catch (error) {
+      console.error('Odjava ni uspela:', error);
+    }
+  };
 
   async function naloziStroske() {
     try {
@@ -314,6 +347,27 @@ function App() {
     }).format(znesek)
   }
 
+  if (preverjanjeSeje) {
+    return <h2>Preverjam prijavo ...</h2>;
+  }
+
+  if (!prijavljenaOseba) {
+    if (prikazAvtentikacije === 'registracija') {
+      return (
+          <Registracija
+              onPojdiNaPrijavo={() => setPrikazAvtentikacije('prijava')}
+          />
+      );
+    }
+
+    return (
+        <Prijava
+            onPrijavaUspesna={(oseba) => setPrijavljenaOseba(oseba)}
+            onPojdiNaRegistracijo={() => setPrikazAvtentikacije('registracija')}
+        />
+    );
+  }
+
   return (
       <main className="aplikacija">
         <header className="glava">
@@ -324,12 +378,31 @@ function App() {
               <p>Preprost pregled osebnih financ</p>
             </div>
           </div>
+
+          <div className="uporabnik-glava">
+            <span className="uporabnik-ime">
+              <span className="uporabnik-pika"></span>
+            {prijavljenaOseba.ime} {prijavljenaOseba.priimek}
+            </span>
+
+            <button
+                className="gumb-odjava"
+                onClick={handleOdjava}
+            >
+              Odjava
+            </button>
+          </div>
+
           <span className="oznaka">OSEBNI PREGLED</span>
         </header>
+
+
+
 
         <nav className="navigacija">
           <button
               type="button"
+              className={aktivnaStran === 'stroski' ? 'navigacija-gumb aktiven' : 'navigacija-gumb'}
               onClick={() => setAktivnaStran('stroski')}
           >
             Moji stroški
@@ -337,11 +410,13 @@ function App() {
 
           <button
               type="button"
+              className={aktivnaStran === 'proracuni' ? 'navigacija-gumb aktiven' : 'navigacija-gumb'}
               onClick={() => setAktivnaStran('proracuni')}
           >
             Proračuni
           </button>
         </nav>
+
 
         {aktivnaStran === 'stroski' && (
             <>
