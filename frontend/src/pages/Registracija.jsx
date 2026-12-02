@@ -6,6 +6,7 @@ function Registracija({ onPojdiNaPrijavo }) {
     const [priimek, setPriimek] = useState("");
     const [email, setEmail] = useState("");
     const [geslo, setGeslo] = useState("");
+    const [vloga, setVloga] = useState("UPORABNIK");
     const [napaka, setNapaka] = useState("");
     const [uspeh, setUspeh] = useState("");
 
@@ -19,7 +20,8 @@ function Registracija({ onPojdiNaPrijavo }) {
                 ime,
                 priimek,
                 email,
-                geslo
+                geslo,
+                vloga
             });
 
             setUspeh("Registracija je bila uspešna! Preusmerjam na prijavo ...");
@@ -80,6 +82,18 @@ function Registracija({ onPojdiNaPrijavo }) {
                         minLength={8}
                         required
                     />
+                </div>
+
+                <div>
+                    <label htmlFor="vloga">Vrsta računa</label>
+                    <select
+                        id="vloga"
+                        value={vloga}
+                        onChange={(e) => setVloga(e.target.value)}
+                    >
+                        <option value="UPORABNIK">Uporabnik</option>
+                        <option value="SVETOVALEC">Finančni svetovalec</option>
+                    </select>
                 </div>
 
                 {napaka && <p>{napaka}</p>}

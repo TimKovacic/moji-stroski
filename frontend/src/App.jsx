@@ -5,6 +5,7 @@ import './App.css'
 import Prijava from './pages/Prijava'
 import Registracija from './pages/Registracija'
 import { prijavaApi } from './services/api'
+import Partnerstva from './pages/Partnerstva'
 
 //pridobivanje danasnjega datuma
 function danesnjiDatum() {
@@ -47,8 +48,16 @@ function App() {
   const [napakaAnalize, setNapakaAnalize] = useState('')
 
   useEffect(() => {
-    if (prijavljenaOseba) {
+    if (prijavljenaOseba?.vloga === 'UPORABNIK') {
       naloziStroske();
+    }
+  }, [prijavljenaOseba]);
+
+  useEffect(() => {
+    if (prijavljenaOseba?.vloga === 'SVETOVALEC') {
+      setAktivnaStran('partnerstva')
+    } else if (prijavljenaOseba?.vloga === 'UPORABNIK') {
+      setAktivnaStran('stroski')
     }
   }, [prijavljenaOseba]);
 
@@ -68,7 +77,7 @@ function App() {
   }, []);
 
   useEffect(() => {
-    if (prijavljenaOseba && aktivnaStran === 'proracuni') {
+    if (prijavljenaOseba?.vloga === 'UPORABNIK' && aktivnaStran === 'proracuni') {
       naloziProracune();
     }
   }, [aktivnaStran, prijavljenaOseba]);
@@ -393,32 +402,58 @@ function App() {
             </button>
           </div>
 
-          <span className="oznaka">OSEBNI PREGLED</span>
+          <span className="oznaka">
+            {prijavljenaOseba.vloga === 'SVETOVALEC' ? 'SVETOVALEC' : 'OSEBNI PREGLED'}
+          </span>
         </header>
 
 
 
 
         <nav className="navigacija">
-          <button
-              type="button"
-              className={aktivnaStran === 'stroski' ? 'navigacija-gumb aktiven' : 'navigacija-gumb'}
-              onClick={() => setAktivnaStran('stroski')}
-          >
-            Moji stroški
-          </button>
+          {prijavljenaOseba.vloga === 'UPORABNIK' ? (
+            <>
+              <button
+                  type="button"
+                  className={aktivnaStran === 'stroski' ? 'navigacija-gumb aktiven' : 'navigacija-gumb'}
+                  onClick={() => setAktivnaStran('stroski')}
+              >
+                Moji stroški
+              </button>
 
-          <button
-              type="button"
-              className={aktivnaStran === 'proracuni' ? 'navigacija-gumb aktiven' : 'navigacija-gumb'}
-              onClick={() => setAktivnaStran('proracuni')}
-          >
-            Proračuni
-          </button>
+              <button
+                  type="button"
+                  className={aktivnaStran === 'proracuni' ? 'navigacija-gumb aktiven' : 'navigacija-gumb'}
+                  onClick={() => setAktivnaStran('proracuni')}
+              >
+                Proračuni
+              </button>
+
+              <button
+                  type="button"
+                  className={aktivnaStran === 'partnerstva' ? 'navigacija-gumb aktiven' : 'navigacija-gumb'}
+                  onClick={() => setAktivnaStran('partnerstva')}
+              >
+                Svetovalec
+              </button>
+            </>
+          ) : (
+            <button
+                type="button"
+                className={aktivnaStran === 'partnerstva' ? 'navigacija-gumb aktiven' : 'navigacija-gumb'}
+                onClick={() => setAktivnaStran('partnerstva')}
+            >
+              Stranke in zahteve
+            </button>
+          )}
         </nav>
 
+        {aktivnaStran === 'partnerstva' && (
+          <Partnerstva prijavljenaOseba={prijavljenaOseba} />
+        )}
 
-        {aktivnaStran === 'stroski' && (
+
+        {prijavljenaOseba.vloga === 'UPORABNIK' && aktivnaStran === 'stroski' && (
             <>
               <section className="pozdrav">
                 <p className="nadnaslov">TVOJE FINANCE, NA ENEM MESTU</p>
@@ -708,7 +743,7 @@ function App() {
             </>
         )}
 
-        {aktivnaStran === 'proracuni' && (
+        {prijavljenaOseba.vloga === 'UPORABNIK' && aktivnaStran === 'proracuni' && (
             <section className="panel">
               <div className="panel-glava">
                 <div>

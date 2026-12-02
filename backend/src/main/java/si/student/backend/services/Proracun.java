@@ -1,8 +1,10 @@
 package si.student.backend.services;
 
+import com.fasterxml.jackson.annotation.JsonIgnore;
 import jakarta.persistence.*;
 import java.math.BigDecimal;
 import java.time.LocalDate;
+import si.student.backend.services.Uporabnik;
 
 @Entity
 @Table(name = "proracuni")
@@ -19,6 +21,11 @@ public class Proracun {
     private LocalDate datumZacetka;
 
     private LocalDate datumKonca;
+
+    @ManyToOne(fetch = FetchType.LAZY)
+    @JoinColumn(name = "uporabnik_id")
+    @JsonIgnore
+    private Uporabnik uporabnik;
 
     public Proracun() {
     }
@@ -62,4 +69,8 @@ public class Proracun {
     public void setDatumKonca(LocalDate datumKonca) {
         this.datumKonca = datumKonca;
     }
+
+    public Uporabnik getUporabnik() { return uporabnik; }
+
+    public void setUporabnik(Uporabnik uporabnik) { this.uporabnik = uporabnik; }
 }

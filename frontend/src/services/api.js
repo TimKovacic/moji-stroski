@@ -18,4 +18,10 @@ export const prijavaApi = axios.create({
     withCredentials: true
 });
 
+// Povezave med uporabniki in finančnimi svetovalci
+export const partnerstvoApi = axios.create({
+    baseURL: 'http://localhost:8080/api/partnerstva',
+    withCredentials: true
+});
+
 export default api;

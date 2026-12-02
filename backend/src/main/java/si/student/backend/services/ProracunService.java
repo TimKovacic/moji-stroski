@@ -52,7 +52,8 @@ public class ProracunService {
         if (proracun.getId() == null) {
             // Nov proračun
             prekrivanje = proracunRepository
-                    .existsByKategorijaAndDatumZacetkaLessThanEqualAndDatumKoncaGreaterThanEqual(
+                    .existsByUporabnikAndKategorijaAndDatumZacetkaLessThanEqualAndDatumKoncaGreaterThanEqual(
+                            proracun.getUporabnik(),
                             proracun.getKategorija(),
                             proracun.getDatumKonca(),
                             proracun.getDatumZacetka()
@@ -60,7 +61,8 @@ public class ProracunService {
         } else {
             // Urejanje obstoječega proračuna
             prekrivanje = proracunRepository
-                    .existsByKategorijaAndDatumZacetkaLessThanEqualAndDatumKoncaGreaterThanEqualAndIdNot(
+                    .existsByUporabnikAndKategorijaAndDatumZacetkaLessThanEqualAndDatumKoncaGreaterThanEqualAndIdNot(
+                            proracun.getUporabnik(),
                             proracun.getKategorija(),
                             proracun.getDatumKonca(),
                             proracun.getDatumZacetka(),
@@ -75,7 +77,8 @@ public class ProracunService {
         }
     }
 
-    public Proracun ustvariProracun(Proracun proracun) {
+    public Proracun ustvariProracun(Proracun proracun, Uporabnik uporabnik) {
+        proracun.setUporabnik(uporabnik);
 
         preveriPodatke(proracun);
         preveriPrekrivanje(proracun);
@@ -83,13 +86,13 @@ public class ProracunService {
         return proracunRepository.save(proracun);
     }
 
-    public List<Proracun> pridobiVseProracune() {
-        return proracunRepository.findAll();
+    public List<Proracun> pridobiVseProracune(Uporabnik uporabnik) {
+        return proracunRepository.findByUporabnik(uporabnik);
     }
 
-    public Proracun urediProracun(Long id, Proracun noviPodatki) {
+    public Proracun urediProracun(Long id, Proracun noviPodatki, Uporabnik uporabnik) {
 
-        Proracun obstojeci = proracunRepository.findById(id)
+        Proracun obstojeci = proracunRepository.findByIdAndUporabnik(id, uporabnik)
                 .orElseThrow(() -> new IllegalArgumentException(
                         "Proračun s tem ID-jem ne obstaja."
                 ));
@@ -105,20 +108,18 @@ public class ProracunService {
         return proracunRepository.save(obstojeci);
     }
 
-    public void izbrisiProracun(Long id) {
-
-        if (!proracunRepository.existsById(id)) {
-            throw new IllegalArgumentException(
-                    "Proračun s tem ID-jem ne obstaja."
-            );
-        }
-
-        proracunRepository.deleteById(id);
+    public void izbrisiProracun(Long id, Uporabnik uporabnik) {
+        Proracun proracun = proracunRepository.findByIdAndUporabnik(id, uporabnik)
+                .orElseThrow(() -> new IllegalArgumentException(
+                        "Proračun s tem ID-jem ne obstaja."
+                ));
+        proracunRepository.delete(proracun);
     }
 
     public BigDecimal izracunajPorabo(Proracun proracun) {
 
         return strosekRepository.izracunajSkupnoPorabo( //podatke o proracunu posljemo v repository kjer se izracuna za doloceno obdobje
+                proracun.getUporabnik(),
                 proracun.getKategorija(),
                 proracun.getDatumZacetka(),
                 proracun.getDatumKonca()
@@ -156,9 +157,9 @@ public class ProracunService {
         return null;
     }
 
-    public List<ProracunPregled> pridobiPregledProracunov() {
+    public List<ProracunPregled> pridobiPregledProracunov(Uporabnik uporabnik) {
 
-        List<Proracun> proracuni = proracunRepository.findAll();
+        List<Proracun> proracuni = proracunRepository.findByUporabnik(uporabnik);
         List<ProracunPregled> pregled = new ArrayList<>();
 
         for (Proracun proracun : proracuni) {

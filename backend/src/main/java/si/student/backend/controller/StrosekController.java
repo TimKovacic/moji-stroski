@@ -23,6 +23,11 @@ import org.springframework.core.io.ByteArrayResource;
 import org.springframework.http.HttpHeaders;
 import org.springframework.http.MediaType;
 import org.springframework.http.ResponseEntity;
+import jakarta.servlet.http.HttpSession;
+import si.student.backend.repository.OsebaRepository;
+import si.student.backend.services.SejaService;
+import si.student.backend.services.Uporabnik;
+import si.student.backend.services.PrijavljenaOseba;
 
 import java.util.List;
 
@@ -32,29 +37,42 @@ import java.util.List;
 public class StrosekController {
 
     private final StrosekRepository repository;
+    private final SejaService sejaService;
+    private final OsebaRepository osebaRepository;
 
-    public StrosekController(StrosekRepository repository) {
+    public StrosekController(
+            StrosekRepository repository,
+            SejaService sejaService,
+            OsebaRepository osebaRepository) {
         this.repository = repository;
+        this.sejaService = sejaService;
+        this.osebaRepository = osebaRepository;
     }
 
     // Pridobi vse stroške
     @GetMapping
-    public List<Strosek> vsiStroski() {
-        return repository.findAll();
+    public List<Strosek> vsiStroski(HttpSession session) {
+        Uporabnik uporabnik = pridobiPrijavljenegaUporabnika(session);
+        return repository.findByUporabnik(uporabnik);
     }
 
     // Pridobi en strošek po ID-ju
     @GetMapping("/{id}")
-    public Strosek enStrosek(@PathVariable Long id) {
-        return repository.findById(id)
+    public Strosek enStrosek(@PathVariable Long id, HttpSession session) {
+        Uporabnik uporabnik = pridobiPrijavljenegaUporabnika(session);
+
+        return repository.findByIdAndUporabnik(id, uporabnik)
                 .orElseThrow(() -> new ResponseStatusException(
                         HttpStatus.NOT_FOUND, "Strošek ni najden"));
     }
 
     // Dodaj nov strošek
     @PostMapping
-    public Strosek dodajStrosek(@RequestBody Strosek strosek) {
+    public Strosek dodajStrosek(@RequestBody Strosek strosek, HttpSession session) {
+        Uporabnik uporabnik = pridobiPrijavljenegaUporabnika(session);
+
         strosek.setId(null); //ker je indeks stroskov autoincrement moremo tu zagotoviti da nima slucajno v naprej dolocenega ID-ja
+        strosek.setUporabnik(uporabnik);
         return repository.save(strosek);
     }
 
@@ -62,9 +80,11 @@ public class StrosekController {
     @PutMapping("/{id}")
     public Strosek posodobiStrosek(
             @PathVariable Long id,
-            @RequestBody Strosek podatki) {
+            @RequestBody Strosek podatki,
+            HttpSession session) {
+        Uporabnik uporabnik = pridobiPrijavljenegaUporabnika(session);
 
-        Strosek obstojeci = repository.findById(id)
+        Strosek obstojeci = repository.findByIdAndUporabnik(id, uporabnik)
                 .orElseThrow(() -> new ResponseStatusException(
                         HttpStatus.NOT_FOUND, "Strošek ni najden"));
 
@@ -78,13 +98,14 @@ public class StrosekController {
 
     // Izbriši strošek
     @DeleteMapping("/{id}")
-    public void izbrisiStrosek(@PathVariable Long id) {
-        if (!repository.existsById(id)) {
-            throw new ResponseStatusException(
-                    HttpStatus.NOT_FOUND, "Strošek ni najden");
-        }
+    public void izbrisiStrosek(@PathVariable Long id, HttpSession session) {
+        Uporabnik uporabnik = pridobiPrijavljenegaUporabnika(session);
 
-        repository.deleteById(id);
+        Strosek strosek = repository.findByIdAndUporabnik(id, uporabnik)
+                .orElseThrow(() -> new ResponseStatusException(
+                        HttpStatus.NOT_FOUND, "Strošek ni najden"));
+
+        repository.delete(strosek);
     }
 
     //za analizo stroskov po datumu in/ali kategoriji
@@ -99,7 +120,10 @@ public class StrosekController {
             LocalDate doDatuma,
 
             @RequestParam(value = "kategorija", required = false)
-            String kategorija) {
+            String kategorija,
+
+            HttpSession session) {
+        Uporabnik uporabnik = pridobiPrijavljenegaUporabnika(session);
 
         if (od.isAfter(doDatuma)) {
             throw new ResponseStatusException(
@@ -112,10 +136,10 @@ public class StrosekController {
 
         if (kategorija == null || kategorija.isBlank()
                 || kategorija.equals("Vse kategorije")) {
-            rezultat = repository.findByDatumBetween(od, doDatuma);
+            rezultat = repository.findByUporabnikAndDatumBetween(uporabnik, od, doDatuma);
         } else {
-            rezultat = repository.findByDatumBetweenAndKategorija(
-                    od, doDatuma, kategorija
+            rezultat = repository.findByUporabnikAndDatumBetweenAndKategorija(
+                    uporabnik, od, doDatuma, kategorija
             );
         }
 
@@ -141,7 +165,11 @@ public class StrosekController {
         LocalDate doDatuma,
 
         @RequestParam(value = "kategorija", required = false)
-        String kategorija) {
+        String kategorija,
+
+        HttpSession session){
+        Uporabnik uporabnik = pridobiPrijavljenegaUporabnika(session);
+
     if (od.isAfter(doDatuma)) {
         throw new ResponseStatusException(
                 HttpStatus.BAD_REQUEST,
@@ -153,10 +181,10 @@ public class StrosekController {
 
     if (kategorija == null || kategorija.isBlank()
             || kategorija.equals("Vse kategorije")) {
-        stroski = repository.findByDatumBetween(od, doDatuma);
+        stroski = repository.findByUporabnikAndDatumBetween(uporabnik, od, doDatuma);
     } else {
-        stroski = repository.findByDatumBetweenAndKategorija(
-                od, doDatuma, kategorija
+        stroski = repository.findByUporabnikAndDatumBetweenAndKategorija(
+                uporabnik, od, doDatuma, kategorija
         );
     }
 
@@ -217,5 +245,20 @@ public class StrosekController {
                     HttpStatus.INTERNAL_SERVER_ERROR, "Poročila ni bilo mogoče ustvariti."
             );
         }
+    }
+
+    private Uporabnik pridobiPrijavljenegaUporabnika(HttpSession session) {
+        PrijavljenaOseba prijavljenaOseba =
+                sejaService.pridobiPrijavljenoOsebo(session);
+
+        sejaService.preveriAliJeUporabnik(prijavljenaOseba);
+
+        return osebaRepository.findById(prijavljenaOseba.getId())
+                .filter(Uporabnik.class::isInstance)
+                .map(Uporabnik.class::cast)
+                .orElseThrow(() -> new ResponseStatusException(
+                        HttpStatus.NOT_FOUND,
+                        "Uporabnik ni najden."
+                ));
     }
 }
