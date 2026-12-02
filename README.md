@@ -26,7 +26,8 @@ Spletna aplikacija za beleženje, pregledovanje, urejanje in analiziranje osebni
 14. [Podrobni opisi neimplementiranih primerov uporabe](#podrobni-opisi-neimplementiranih-primerov-uporabe)
 15. [Razredni diagram](#razredni-diagram)
 
-- [Uporabniške zgodbe in kriteriji sprejemljivosti](docs/user-stories.md)
+- [Uporabniške zgodbe in kriteriji sprejemljivosti (naloga 6)](docs/user-stories.md)
+- [Uporabniške zgodbe in kriteriji sprejemljivosti (naloga 8)](docs/user-stories_v2.md)
 
 ## Sodelujoči
 
