@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useState } from 'react'
 import { partnerstvoApi } from '../services/api'
+import NasvetiStranke from './NasvetiStranke'
 
 function Partnerstva({ prijavljenaOseba }) {
   const [email, setEmail] = useState('')
@@ -270,6 +271,7 @@ function Partnerstva({ prijavljenaOseba }) {
                   </table>
                 </div>
               )}
+              <NasvetiStranke key={izbranaStranka.id} stranka={izbranaStranka} />
             </>
           )}
         </section>

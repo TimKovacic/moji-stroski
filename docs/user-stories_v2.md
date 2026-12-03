@@ -114,3 +114,115 @@ Kot nov ali obstoječ uporabnik se želim registrirati, prijaviti v aplikacijo i
 - Preizkušena je bila tudi prijava finančnega svetovalca, ustvarjenega neposredno v podatkovni bazi.
 
 **GitHub Issue:** [https://github.com/TimKovacic/moji-stroski/issues/10]
+
+
+
+## PU-08 – Nasveti finančnega svetovalca uporabniku
+
+**Odgovorni član:** Klemen Kovač
+
+**Prioriteta:** Srednja
+
+**Ocenjena zahtevnost:** Srednja (5 točk zgodbe)
+
+**Uporabniška zgodba:**
+
+Kot finančni svetovalec želim po pregledu stroškov in proračunov svoje stranke tej stranki napisati nasvet in mu določiti pomembnost, da uporabniku pomagam pri boljšem upravljanju osebnih financ.
+
+Kot uporabnik želim na svoji strani videti vse nasvete, ki mi jih je napisal moj finančni svetovalec, da jih lahko upoštevam pri porabi denarja.
+
+### Kriteriji sprejemljivosti (Acceptance Criteria)
+
+**AC-01 – Uspešno dodajanje nasveta**
+
+- **Given:** Finančni svetovalec je prijavljen in ima uporabnika med svojimi strankami (potrjeno partnerstvo).
+- **When:** V pregledu financ stranke vpiše besedilo nasveta (do 1000 znakov), izbere pomembnost (Nizka, Srednja ali Visoka) in klikne »Dodaj nasvet«.
+- **Then:** Aplikacija nasvet shrani v podatkovno bazo skupaj z datumom in časom nastanka, prikaže obvestilo »Nasvet je bil uspešno dodan.« in nasvet doda na vrh seznama nasvetov stranke.
+
+**AC-02 – Prikaz nasvetov uporabniku**
+
+- **Given:** Uporabnik je prijavljen in mu je svetovalec napisal vsaj en nasvet.
+- **When:** Uporabnik v navigaciji izbere zavihek »Nasveti«.
+- **Then:** Aplikacija prikaže vse njegove nasvete od najnovejšega do najstarejšega. Pri vsakem nasvetu je prikazano besedilo, pomembnost (z barvno oznako), ime in priimek svetovalca ter datum in čas nastanka.
+
+**AC-03 – Uporabnik brez nasvetov**
+
+- **Given:** Uporabnik je prijavljen in nima nobenega nasveta.
+- **When:** Odpre zavihek »Nasveti«.
+- **Then:** Aplikacija prikaže sporočilo »Trenutno nimaš nobenega nasveta.«
+
+**AC-04 – Prazen ali predolg nasvet (scenarij napake)**
+
+- **Given:** Finančni svetovalec je v obrazcu za dodajanje nasveta.
+- **When:** Polje za besedilo pusti prazno (ali vpiše samo presledke) oziroma vpiše več kot 1000 znakov in klikne »Dodaj nasvet«.
+- **Then:** Aplikacija nasveta ne shrani in prikaže sporočilo »Vsebina nasveta je obvezna.« oziroma »Nasvet je lahko dolg največ 1000 znakov.« Backend v tem primeru vrne `400 Bad Request`.
+
+**AC-05 – Neveljavna pomembnost (scenarij napake)**
+
+- **Given:** Zahteva za nov nasvet je poslana neposredno na API (npr. prek Postmana).
+- **When:** Pomembnost manjka ali ni ena izmed vrednosti `NIZKA`, `SREDNJA`, `VISOKA`.
+- **Then:** Backend nasveta ne shrani in vrne `400 Bad Request` s sporočilom o napaki.
+
+**AC-06 – Nasvet osebi, ki ni stranka, ali neobstoječemu uporabniku (scenarij napake)**
+
+- **Given:** Finančni svetovalec je prijavljen.
+- **When:** Poskusi dodati nasvet uporabniku, ki ni njegova stranka, ali uporabniku, ki ne obstaja več.
+- **Then:** Backend nasveta ne shrani in vrne `403 Forbidden` (»Ta uporabnik ni vaša stranka.«) oziroma `404 Not Found` (»Uporabnik ne obstaja več.«).
+
+**AC-07 – Dostop brez ustrezne vloge (scenarij napake)**
+
+- **Given:** Oseba ni prijavljena ali je prijavljena kot navaden uporabnik.
+- **When:** Pokliče API za dodajanje nasveta.
+- **Then:** Backend vrne `401 Unauthorized` (ni prijavljen) oziroma `403 Forbidden` (ni svetovalec) in nasveta ne shrani.
+
+**AC-08 – Brisanje nasveta**
+
+- **Given:** Finančni svetovalec je stranki že dal nasvet.
+- **When:** Pri nasvetu klikne »Izbriši« in potrdi brisanje.
+- **Then:** Nasvet se izbriše iz baze in ni več viden ne svetovalcu ne uporabniku. Nasveta, ki ga je napisal drug svetovalec, ni mogoče izbrisati (backend vrne `404 Not Found`).
+
+### Tehnične podrobnosti implementacije (Implementation Details)
+
+**Podatkovna baza:**
+
+- Nova tabela `nasveti` (ustvari jo Hibernate) s stolpci `id`, `vsebina` (do 1000 znakov), `pomembnost`, `datum_ustvarjanja`, `uporabnik_id` (prejemnik) in `svetovalec_id` (avtor).
+- Ali je uporabnik stranka svetovalca, se preveri v obstoječi tabeli `partnerstva`.
+
+**Backend (Spring Boot):**
+
+- `Pomembnost.java` – naštevalni tip s stopnjami `NIZKA`, `SREDNJA`, `VISOKA`.
+- `Nasvet.java` – entiteta nasveta (vsebina, pomembnost, datum nastanka, uporabnik, svetovalec).
+- `NasvetVnos.java` – DTO s podatki, ki jih frontend pošlje ob dodajanju nasveta.
+- `NasvetPregled.java` – DTO, ki ga backend vrne frontendu (doda ime in priimek svetovalca).
+- `NasvetRepository.java` – `findByUporabnikOrderByDatumUstvarjanjaDesc()` in `findByIdAndSvetovalec()`.
+- `NasvetService.java` – `ustvariNasvet()`, `nasvetiStranke()`, `mojiNasveti()`, `izbrisiNasvet()` ter pomožne metode `preveriPodatke()`, `preveriSvetovalca()` in `pridobiStranko()`. Ob napaki vrže `ResponseStatusException` z ustrezno HTTP kodo.
+- `NasvetController.java` – REST API pod `/api/nasveti`. Prijavljeno osebo dobi iz seje prek `SejaService`.
+- `application.properties` – dodana nastavitev `spring.mvc.problemdetails.enabled=true`, da backend sporočilo napake vrne v polju `detail`.
+
+**API-končne točke:**
+
+| Metoda | Endpoint | Vloga | Opis |
+|---|---|---|---|
+| GET | `/api/nasveti/moji` | uporabnik | nasveti prijavljenega uporabnika |
+| GET | `/api/nasveti/stranke/{uporabnikId}` | svetovalec | nasveti izbrane stranke |
+| POST | `/api/nasveti/stranke/{uporabnikId}` | svetovalec | dodajanje nasveta, vrne `201 Created` |
+| DELETE | `/api/nasveti/{id}` | svetovalec | brisanje lastnega nasveta, vrne `204 No Content` |
+
+**Frontend (React):**
+
+- `services/api.js` – nova Axios povezava `nasvetApi`.
+- `pages/NasvetiStranke.jsx` – obrazec za nov nasvet (števec znakov, izbira pomembnosti), preverjanje vnosa in seznam nasvetov z gumbom za brisanje; prikaže se v pregledu financ stranke (`Partnerstva.jsx`).
+- `pages/MojiNasveti.jsx` – stran z nasveti za uporabnika (nov zavihek »Nasveti« v `App.jsx`).
+- `pages/nasvetiPomoc.js` – skupne pomožne funkcije.
+- `App.css` – slogi; pomembnost je označena z barvo levega roba (siva, rumena, rdeča).
+
+**Testni podatki:** `database/testni_podatki.sql` (geslo za vse račune `geslo123`).
+
+**Preverjanje delovanja:**
+
+- `NasvetServiceTest.java` – 8 avtomatskih testov (H2 baza v pomnilniku), ki pokrivajo AC-01, AC-02, AC-04 do AC-08. Zagon: `./mvnw test -Dtest=NasvetServiceTest`.
+- Ročno preizkušeno prek API-ja in v brskalniku: svetovalka doda nasvet stranki, prazen nasvet je zavrnjen, nasvet osebi, ki ni stranka, vrne 403, neprijavljen dostop vrne 401, uporabnica vidi nasvete v zavihku »Nasveti«.
+
+**GitHub Issue:** [https://github.com/TimKovacic/moji-stroski/issues/11]
+
+cd Documents/FERI/2.letnik/3.semester/RIS/vaja5/moji-stroski

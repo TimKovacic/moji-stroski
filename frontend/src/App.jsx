@@ -6,6 +6,7 @@ import Prijava from './pages/Prijava'
 import Registracija from './pages/Registracija'
 import { prijavaApi } from './services/api'
 import Partnerstva from './pages/Partnerstva'
+import MojiNasveti from './pages/MojiNasveti'
 
 //pridobivanje danasnjega datuma
 function danesnjiDatum() {
@@ -436,6 +437,14 @@ function App() {
               >
                 Svetovalec
               </button>
+              
+              <button
+                  type="button"
+                  className={aktivnaStran === 'nasveti' ? 'navigacija-gumb aktiven' : 'navigacija-gumb'}
+                  onClick={() => setAktivnaStran('nasveti')}
+              >
+                Nasveti
+              </button>
             </>
           ) : (
             <button
@@ -451,7 +460,10 @@ function App() {
         {aktivnaStran === 'partnerstva' && (
           <Partnerstva prijavljenaOseba={prijavljenaOseba} />
         )}
-
+        
+        {prijavljenaOseba.vloga === 'UPORABNIK' && aktivnaStran === 'nasveti' && (
+          <MojiNasveti />
+        )}
 
         {prijavljenaOseba.vloga === 'UPORABNIK' && aktivnaStran === 'stroski' && (
             <>

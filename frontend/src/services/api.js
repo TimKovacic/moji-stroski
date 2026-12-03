@@ -24,4 +24,10 @@ export const partnerstvoApi = axios.create({
     withCredentials: true
 });
 
+// Nasveti finančnega svetovalca (PU-08)
+export const nasvetApi = axios.create({
+    baseURL: 'http://localhost:8080/api/nasveti',
+    withCredentials: true
+});
+
 export default api;

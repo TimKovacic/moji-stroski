@@ -831,3 +831,103 @@ button:focus-visible {
     justify-content: space-between;
   }
 }
+
+
+
+
+/* PU-08: nasveti finančnega svetovalca */
+.nasveti {
+  margin-top: 10px;
+}
+
+.nasvet-obrazec {
+  display: grid;
+  gap: 8px;
+  margin-bottom: 20px;
+}
+
+.nasvet-obrazec label {
+  color: #536174;
+  font-size: 14px;
+}
+
+.nasvet-obrazec textarea,
+.nasvet-obrazec select {
+  padding: 12px 14px;
+  border: 1px solid #dfe7e2;
+  border-radius: 9px;
+  font: inherit;
+}
+
+.nasvet-obrazec small {
+  justify-self: end;
+  color: #738092;
+}
+
+.nasvet-vrstica {
+  display: flex;
+  gap: 12px;
+}
+
+.nasvet-vrstica select {
+  flex: 1;
+}
+
+.nasvet-obrazec button,
+.nasvet button {
+  padding: 10px 14px;
+  border: 0;
+  border-radius: 9px;
+  background: #176b52;
+  color: white;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.nasvet button.sekundarni-gumb {
+  border: 1px solid #dfe7e2;
+  background: white;
+  color: #a94444;
+}
+
+.nasveti-seznam {
+  display: grid;
+  gap: 12px;
+}
+
+.nasvet {
+  padding: 14px 16px;
+  border: 1px solid #edf1ee;
+  border-left: 5px solid #176b52;
+  border-radius: 10px;
+  background: #fbfdfc;
+}
+
+.nasvet p {
+  margin: 8px 0;
+  white-space: pre-wrap;
+}
+
+.nasvet-glava {
+  display: flex;
+  justify-content: space-between;
+  gap: 12px;
+  color: #738092;
+  font-size: 13px;
+}
+
+.nasvet-oznaka {
+  font-weight: 700;
+}
+
+.nasvet.pomembnost-nizka {
+  border-left-color: #8aa39a;
+}
+
+.nasvet.pomembnost-srednja {
+  border-left-color: #d9a43a;
+}
+
+.nasvet.pomembnost-visoka {
+  border-left-color: #c94a4a;
+}
