@@ -224,5 +224,3 @@ Kot uporabnik želim na svoji strani videti vse nasvete, ki mi jih je napisal mo
 - Ročno preizkušeno prek API-ja in v brskalniku: svetovalka doda nasvet stranki, prazen nasvet je zavrnjen, nasvet osebi, ki ni stranka, vrne 403, neprijavljen dostop vrne 401, uporabnica vidi nasvete v zavihku »Nasveti«.
 
 **GitHub Issue:** [https://github.com/TimKovacic/moji-stroski/issues/11]
-
-cd Documents/FERI/2.letnik/3.semester/RIS/vaja5/moji-stroski
