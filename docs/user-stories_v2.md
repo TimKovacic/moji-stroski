@@ -114,3 +114,78 @@ Kot nov ali obstoječ uporabnik se želim registrirati, prijaviti v aplikacijo i
 - Preizkušena je bila tudi prijava finančnega svetovalca, ustvarjenega neposredno v podatkovni bazi.
 
 **GitHub Issue:** [https://github.com/TimKovacic/moji-stroski/issues/10]
+
+## PU-09 – Povezava uporabnika s finančnim svetovalcem
+
+**Odgovorni član:** Luka Poprask
+
+**Ocenjena zahtevnost:** Srednja
+
+**Uporabniška zgodba:**
+
+Kot uporabnik želim po e-pošti poiskati finančnega svetovalca, kot svetovalec pa uporabnika, in mu poslati zahtevo za partnerstvo, da lahko dostop do finančnih podatkov vzpostaviva šele s soglasjem obeh strani.
+
+### Sprejemni kriteriji
+
+**AC-01 – Iskanje osebe nasprotne vloge**
+
+- **Given:** Uporabnik še nima svetovalca oziroma je finančni svetovalec prijavljen v aplikacijo.
+- **When:** Vnese e-poštni naslov in izvede iskanje.
+- **Then:** Uporabniku se lahko prikaže samo finančni svetovalec, svetovalcu pa samo obstoječi uporabnik, ki še nima dodeljenega svetovalca.
+
+**AC-02 – Oseba ne obstaja ali ni primerna za povezavo**
+
+- **Given:** Prijavljena oseba išče partnerja po e-pošti.
+- **When:** E-poštni naslov ne obstaja, pripada osebi napačne vloge ali pripada uporabniku, ki že ima svetovalca.
+- **Then:** Sistem ne ustvari zahteve in prikaže ustrezno sporočilo.
+
+**AC-03 – Pošiljanje zahteve za partnerstvo**
+
+- **Given:** Uporabnik nima svetovalca, iskani uporabniški račun obstaja in še nima svetovalca, med osebama pa ni čakajoče zahteve za povezavo.
+- **When:** Uporabnik ali finančni svetovalec pošlje zahtevo.
+- **Then:** Sistem shrani zahtevo v stanju »čaka« in jo prikaže prejemniku; partnerstvo še ni aktivno.
+
+**AC-04 – Zahteva je medtem postala neveljavna**
+
+- **Given:** Zahteva za povezavo čaka na odgovor.
+- **When:** Uporabnik pred sprejemom pridobi drugega svetovalca ali je bila ista zahteva že poslana.
+- **Then:** Sistem ne ustvari drugega partnerstva oziroma podvojene zahteve in prejemniku prikaže napako.
+
+**AC-05 – Sprejem ali zavrnitev zahteve za povezavo**
+
+- **Given:** Prejemnik ima čakajočo zahtevo za povezavo.
+- **When:** Prejemnik zahtevo sprejme ali zavrne.
+- **Then:** Ob sprejemu sistem ustvari partnerstvo; ob zavrnitvi ga ne ustvari. Na zahtevo lahko odgovori samo njen prejemnik.
+
+**AC-06 – Prekinitev partnerstva z obojestranskim soglasjem**
+
+- **Given:** Med uporabnikom in svetovalcem obstaja aktivno partnerstvo.
+- **When:** Ena stran predlaga prekinitev.
+- **Then:** Partnerstvo ostane aktivno, dokler druga stran zahteve ne sprejme. Če jo zavrne, povezava ostane aktivna.
+
+**AC-07 – Svetovalec vidi samo svoje stranke**
+
+- **Given:** Svetovalec želi pregledati stroške ali proračune uporabnika.
+- **When:** Uporabnik je njegova potrjena stranka oziroma z njim ni povezan.
+- **Then:** V prvem primeru sistem vrne podatke samo te stranke; v drugem zahtevo zavrne in podatkov ne razkrije.
+
+### Podrobnosti implementacije
+
+**Podatkovna baza:**
+
+- `Partnerstvo` predstavlja potrjeno povezavo uporabnika in finančnega svetovalca. Uporabnik ima lahko največ enega svetovalca, svetovalec pa več uporabnikov.
+- `ZahtevaPartnerstva` hrani pošiljatelja, prejemnika, vrsto zahteve (`POVEZAVA` ali `PREKINITEV`) in stanje (`CAKA`, `SPREJETA` ali `ZAVRNJENA`).
+
+**Backend:**
+
+- `PartnerstvoController` in `PartnerstvoService` izvajata iskanje po e-pošti, pošiljanje in prikaz zahtev ter sprejem oziroma zavrnitev.
+- Strežnik pošiljatelja določi iz prijavne seje; odjemalec mu ne more podtakniti drugega uporabniškega ID-ja.
+- Ob sprejemu se ponovno preveri, da uporabnik še nima svetovalca.
+- Dostop do stroškov in proračunov se pred vsakim branjem preveri glede na aktivno partnerstvo.
+
+**Frontend:**
+
+- Zavihek partnerstev omogoča iskanje nasprotne vloge po e-pošti, ogled poslanih in prejetih zahtev, potrjevanje, zavračanje ter predlaganje prekinitve.
+- Svetovalec lahko pregleduje stroške in proračune samo potrjenih strank.
+
+**GitHub Issue:** [https://github.com/TimKovacic/moji-stroski/issues/12]
