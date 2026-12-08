@@ -1,9 +1,13 @@
 package si.student.backend.services;
 
+import com.fasterxml.jackson.annotation.JsonIgnore;
 import jakarta.persistence.Entity;
 import jakarta.persistence.GeneratedValue;
 import jakarta.persistence.GenerationType;
 import jakarta.persistence.Id;
+import jakarta.persistence.ManyToOne;
+import jakarta.persistence.JoinColumn;
+import jakarta.persistence.FetchType;
 import java.math.BigDecimal;
 import java.time.LocalDate;
 
@@ -18,6 +22,11 @@ public class Strosek {
     private BigDecimal znesek;
     private String kategorija; //za kaj smo imeli ta strosek (npr. hrana, gorivo)
     private LocalDate datum;
+
+    @ManyToOne(fetch = FetchType.LAZY)
+    @JoinColumn(name = "uporabnik_id")
+    @JsonIgnore
+    private Uporabnik uporabnik;
 
     public Strosek() {
     }
@@ -49,6 +58,8 @@ public class Strosek {
         return datum;
     }
 
+    public Uporabnik getUporabnik() { return uporabnik; }
+
     public void setId(Long id) {
         this.id = id;
     }
@@ -68,4 +79,6 @@ public class Strosek {
     public void setDatum(LocalDate datum) {
         this.datum = datum;
     }
+
+    public void setUporabnik(Uporabnik uporabnik) { this.uporabnik = uporabnik; }
 }

@@ -384,6 +384,8 @@ Dokumentacija API-ja (Swagger UI) je dostopna na:
 http://localhost:8080/swagger-ui/index.html
 ```
 
+
+
 ### 4. Zagon frontend aplikacije
 
 Frontend se nahaja v mapi `frontend`. Odpremo nov terminal in se premaknemo vanjo:
@@ -493,6 +495,16 @@ Proračuni (osnovni naslov `http://localhost:8080/api/proracuni`):
 | POST | `/api/proracuni` | Ustvari nov proračun. Ob neveljavnih podatkih ali prekrivanju obdobij vrne 400. |
 | PUT | `/api/proracuni/{id}` | Posodobi obstoječi proračun. Ob neveljavnih podatkih vrne 400. |
 | DELETE | `/api/proracuni/{id}` | Izbriše proračun. Če ne obstaja, vrne 404. |
+
+Nasveti finančnega svetovalca – PU-08 (osnovni naslov `http://localhost:8080/api/nasveti`):
+
+| HTTP metoda | Endpoint | Opis |
+|---|---|---|
+| GET | `/api/nasveti/moji` | Prijavljeni uporabnik pridobi svoje nasvete (od najnovejšega naprej). |
+| GET | `/api/nasveti/stranke/{uporabnikId}` | Svetovalec pridobi nasvete svoje stranke. Če uporabnik ni njegova stranka, vrne 403. |
+| POST | `/api/nasveti/stranke/{uporabnikId}` | Svetovalec doda nasvet stranki (`{"vsebina": "...", "pomembnost": "NIZKA/SREDNJA/VISOKA"}`). Ob praznem nasvetu ali neveljavni pomembnosti vrne 400. |
+| DELETE | `/api/nasveti/{id}` | Svetovalec izbriše svoj nasvet. Če nasvet ne obstaja ali ni njegov, vrne 404. |
+
 
 ### Primer JSON podatkov za dodajanje stroška
 

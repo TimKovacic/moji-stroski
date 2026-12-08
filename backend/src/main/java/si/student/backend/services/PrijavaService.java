@@ -40,12 +40,26 @@ public class PrijavaService {
 
         String zakodiranoGeslo = passwordEncoder.encode(zahteva.getGeslo());
 
-        Oseba oseba = new Uporabnik(
-                zahteva.getIme().trim(),
-                zahteva.getPriimek().trim(),
-                email,
-                zakodiranoGeslo
-        );
+        Vloga vloga = zahteva.getVloga() == null
+                ? Vloga.UPORABNIK
+                : zahteva.getVloga();
+
+        Oseba oseba;
+        if (vloga == Vloga.SVETOVALEC) {
+            oseba = new FinancniSvetovalec(
+                    zahteva.getIme().trim(),
+                    zahteva.getPriimek().trim(),
+                    email,
+                    zakodiranoGeslo
+            );
+        } else {
+            oseba = new Uporabnik(
+                    zahteva.getIme().trim(),
+                    zahteva.getPriimek().trim(),
+                    email,
+                    zakodiranoGeslo
+            );
+        }
 
 
         Oseba shranjenaOseba = osebaRepository.save(oseba);

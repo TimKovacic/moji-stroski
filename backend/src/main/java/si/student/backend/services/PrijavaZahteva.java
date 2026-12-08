@@ -8,6 +8,7 @@ public class PrijavaZahteva {
     private String priimek;
     private String email;
     private String geslo;
+    private Vloga vloga;
 
     public PrijavaZahteva() {
     }
@@ -42,5 +43,13 @@ public class PrijavaZahteva {
 
     public void setGeslo(String geslo) {
         this.geslo = geslo;
+    }
+
+    public Vloga getVloga() {
+        return vloga;
+    }
+
+    public void setVloga(Vloga vloga) {
+        this.vloga = vloga;
     }
 }
