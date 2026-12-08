@@ -4,6 +4,7 @@ import org.springframework.stereotype.Service;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import si.student.backend.repository.OsebaRepository;
 
+//Poslovna logika
 @Service
 public class PrijavaService {
 

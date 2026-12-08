@@ -8,6 +8,7 @@ import si.student.backend.services.Vloga;
 
 //Za prijavljeno osebo, vrne njen objekt PrijavljenaOseba (ID, ime, priimek, e-pošto, vlogo)
 //Ce ni noben prijavljen vrne napako 401
+//Prijavna seja in preverjanje uporabnika
 @Service
 public class SejaService {
 

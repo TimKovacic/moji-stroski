@@ -10,6 +10,7 @@ import si.student.backend.services.PrijavaZahteva;
 import si.student.backend.services.PrijavljenaOseba;
 import si.student.backend.services.SejaService;
 
+//API in komunikacija s frontendom
 @RestController
 @RequestMapping("/api/prijava")
 public class PrijavaController {
@@ -51,7 +52,7 @@ public class PrijavaController {
             //shrani prijavljeno osebo v sejo
             session.setAttribute("prijavljenaOseba", oseba);
 
-            return oseba;
+            return oseba; //vrnemo frontendu
 
         } catch (IllegalArgumentException e) {
             throw new ResponseStatusException(

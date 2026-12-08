@@ -2,6 +2,7 @@ package si.student.backend.services;
 
 import jakarta.persistence.*;
 
+//Podatkovni model oseb
 @Entity
 @Inheritance(strategy = InheritanceType.SINGLE_TABLE)
 @DiscriminatorColumn(name = "vrsta_osebe")

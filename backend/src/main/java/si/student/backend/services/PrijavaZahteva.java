@@ -1,6 +1,7 @@
 
 package si.student.backend.services;
 
+//Objekti za prenos podatkov
 public class PrijavaZahteva {
 
     private String ime;
