@@ -22,9 +22,10 @@ Spletna aplikacija za beleženje, pregledovanje, urejanje in analiziranje osebni
 10.  [API-endpointi](#api-endpointi)
 11. [Navodila za razvijalce](#navodila-za-razvijalce)
 12. [Standardi kodiranja](#standardi-kodiranja)
-13. [Diagram primerov uporabe](#diagram-primerov-uporabe)
-14. [Podrobni opisi neimplementiranih primerov uporabe](#podrobni-opisi-neimplementiranih-primerov-uporabe)
-15. [Razredni diagram](#razredni-diagram)
+13. [Testiranje](#testiranje)
+14. [Diagram primerov uporabe](#diagram-primerov-uporabe)
+15. [Podrobni opisi neimplementiranih primerov uporabe](#podrobni-opisi-neimplementiranih-primerov-uporabe)
+16. [Razredni diagram](#razredni-diagram)
 
 - [Uporabniške zgodbe in kriteriji sprejemljivosti (naloga 6)](docs/user-stories.md)
 - [Uporabniške zgodbe in kriteriji sprejemljivosti (naloga 8)](docs/user-stories_v2.md)
@@ -34,7 +35,7 @@ Spletna aplikacija za beleženje, pregledovanje, urejanje in analiziranje osebni
 Imena članov skupine:
 - Luka Poprask
 - Tim Kovačič
-- Klemnen Kovač
+- Klemen Kovač
 
 ## O projektu
 
@@ -616,6 +617,22 @@ Pri razvoju projekta upoštevamo naslednje standarde:
 - Spremembe naj bodo razdeljene v manjše, opisne commite.
 - Gesel, ključev in drugih občutljivih podatkov ne objavljamo v GitHub repozitoriju.
 - Pred oddajo sprememb preverimo delovanje aplikacije.
+
+## Testiranje
+
+Dodani so unit testi za zaledje in nova mapa `testiranje/` s poročilom o testiranju.
+
+- Unit testi: `backend/src/test/java/si/student/backend/services/`
+- Poročilo: [testiranje/porocilo_testiranja.md](testiranje/porocilo_testiranja.md)
+
+Zagon testov (v mapi `backend`):
+
+```bash
+./mvnw test
+```
+
+Test `BackendApplicationTests` zažene celotno aplikacijo, zato mora pri tem ukazu teči podatkovna baza.
+
 
 ## Diagram primerov uporabe
 ![Diagram primerov uporabe](DPU/DPU.png)

@@ -30,7 +30,7 @@ public class PrijavaService {
 
         String email = zahteva.getEmail().trim().toLowerCase();
 
-        if (!email.contains("@")) {
+        if (!email.matches("[^@\\s]+@[^@\\s]+\\.[^@\\s]+")) {
             throw new IllegalArgumentException("E-poštni naslov ni veljaven.");
         }
 
