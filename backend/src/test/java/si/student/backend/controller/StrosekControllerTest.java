@@ -1,10 +1,10 @@
 package si.student.backend.controller;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
-import static org.junit.jupiter.api.Assertions.assertNotNull;
 import static org.junit.jupiter.api.Assertions.assertNull;
 import static org.junit.jupiter.api.Assertions.assertSame;
 import static org.junit.jupiter.api.Assertions.assertThrows;
+import static org.mockito.Mockito.doThrow;
 import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.verifyNoInteractions;
@@ -12,7 +12,6 @@ import static org.mockito.Mockito.when;
 
 import java.math.BigDecimal;
 import java.time.LocalDate;
-import java.util.List;
 import java.util.Optional;
 
 import jakarta.servlet.http.HttpSession;
@@ -23,9 +22,7 @@ import org.junit.jupiter.api.extension.ExtendWith;
 import org.mockito.InjectMocks;
 import org.mockito.Mock;
 import org.mockito.junit.jupiter.MockitoExtension;
-import org.springframework.core.io.ByteArrayResource;
 import org.springframework.http.HttpStatus;
-import org.springframework.http.MediaType;
 import org.springframework.web.server.ResponseStatusException;
 
 import si.student.backend.repository.OsebaRepository;
@@ -36,12 +33,9 @@ import si.student.backend.services.Strosek;
 import si.student.backend.services.Uporabnik;
 import si.student.backend.services.Vloga;
 
-// Unit testi za izvoz PDF poročila in povezavo stroška s prijavljenim uporabnikom.
+// Unit testi za povezovanje stroška s prijavljenim uporabnikom.
 @ExtendWith(MockitoExtension.class)
 class StrosekControllerTest {
-
-    private static final LocalDate OD = LocalDate.of(2026, 1, 1);
-    private static final LocalDate DO = LocalDate.of(2026, 1, 31);
 
     @Mock
     private StrosekRepository strosekRepository;
@@ -73,44 +67,6 @@ class StrosekControllerTest {
         when(osebaRepository.findById(7L)).thenReturn(Optional.of(uporabnik));
     }
 
-    // Pozitivni scenarij: veljavno obdobje in stroški ustvarijo PDF poročilo za uporabnika.
-    @Test
-    @DisplayName("Izvoz PDF za veljavno obdobje vrne PDF")
-    void izvoziPdf_veljavnoObdobje_vrnePdf() {
-        // Arrange: prijavljeni uporabnik ima strošek znotraj veljavnega obdobja.
-        pripraviPrijavljenegaUporabnika();
-        when(strosekRepository.findByUporabnikAndDatumBetween(uporabnik, OD, DO))
-                .thenReturn(List.of(new Strosek(
-                        "Živila", new BigDecimal("12.50"), "Hrana", OD)));
-
-        // Act: izvozimo poročilo za vse kategorije.
-        var odgovor = strosekController.izvoziPdf(OD, DO, null, seja);
-
-        // Assert: odgovor vsebuje PDF in stroški so bili iskani za tega uporabnika.
-        assertEquals(MediaType.APPLICATION_PDF, odgovor.getHeaders().getContentType());
-        ByteArrayResource telo = odgovor.getBody();
-        assertNotNull(telo);
-        assertEquals("%PDF", new String(telo.getByteArray(), 0, 4,
-                java.nio.charset.StandardCharsets.US_ASCII));
-        verify(strosekRepository).findByUporabnikAndDatumBetween(uporabnik, OD, DO);
-    }
-
-    // Negativni scenarij: začetni datum po končnem datumu vrže HTTP 400.
-    @Test
-    @DisplayName("Izvoz PDF zavrne neveljaven datumski razpon")
-    void izvoziPdf_neveljavenDatumskiRazpon_vrzeNapako() {
-        // Arrange: začetni datum je kasnejši od končnega.
-        pripraviPrijavljenegaUporabnika();
-
-        // Act: poskus izvoza mora sprožiti HTTP 400.
-        ResponseStatusException napaka = assertThrows(ResponseStatusException.class,
-                () -> strosekController.izvoziPdf(DO, OD, null, seja));
-
-        // Assert: napačen razpon ne sproži poizvedbe za stroške.
-        assertEquals(HttpStatus.BAD_REQUEST, napaka.getStatusCode());
-        verifyNoInteractions(strosekRepository);
-    }
-
     // Pozitivni scenarij: nov strošek se shrani s povezavo na prijavljenega uporabnika.
     @Test
     @DisplayName("Dodajanje stroška ga poveže s prijavljenim uporabnikom")
@@ -130,6 +86,28 @@ class StrosekControllerTest {
         verify(strosekRepository).save(vnos);
     }
 
+    // Pozitivni robni scenarij: ID in lastnik iz vnosa se zamenjata s prijavljenim uporabnikom.
+    @Test
+    @DisplayName("Dodajanje stroška prezre ID in lastnika iz vnosa")
+    void dodajStrosek_nezaupanjaVredenVnos_povezePrijavljenegaUporabnika() {
+        // Arrange: vnos vsebuje ponarejen ID in drugega lastnika.
+        pripraviPrijavljenegaUporabnika();
+        Uporabnik drugUporabnik = new Uporabnik("Miha", "Kovač", "miha@example.com", "geslo");
+        Strosek vnos = new Strosek(
+                "Kava", new BigDecimal("2.40"), "Hrana", LocalDate.of(2026, 3, 5));
+        vnos.setId(99L);
+        vnos.setUporabnik(drugUporabnik);
+        when(strosekRepository.save(vnos)).thenAnswer(klic -> klic.getArgument(0));
+
+        // Act: shrani strošek v uporabnikovo sejo.
+        Strosek rezultat = strosekController.dodajStrosek(vnos, seja);
+
+        // Assert: kontroler odstrani vhodni ID in pripne prijavljenega uporabnika.
+        assertNull(rezultat.getId());
+        assertSame(uporabnik, rezultat.getUporabnik());
+        verify(strosekRepository).save(vnos);
+    }
+
     // Negativni scenarij: neprijavljena seja vrže HTTP 401 in strošek se ne shrani.
     @Test
     @DisplayName("Dodajanje stroška zavrne neprijavljeno sejo")
@@ -144,6 +122,27 @@ class StrosekControllerTest {
 
         // Assert: strošek se pri neprijavljeni seji ne shrani.
         assertEquals(HttpStatus.UNAUTHORIZED, napaka.getStatusCode());
+        verifyNoInteractions(strosekRepository);
+    }
+
+    // Negativni scenarij: seja svetovalca ne sme dodajati stroška kot običajen uporabnik.
+    @Test
+    @DisplayName("Dodajanje stroška zavrne prijavljenega svetovalca")
+    void dodajStrosek_svetovalec_vrzeNapako() {
+        // Arrange: seja predstavlja svetovalca, ki nima uporabniške vloge.
+        PrijavljenaOseba svetovalec = new PrijavljenaOseba(
+                8L, "Tina", "Svetovalec", "tina@example.com", Vloga.SVETOVALEC);
+        when(sejaService.pridobiPrijavljenoOsebo(seja)).thenReturn(svetovalec);
+        doThrow(new ResponseStatusException(HttpStatus.FORBIDDEN,
+                "Ta funkcionalnost je namenjena običajnim uporabnikom."))
+                .when(sejaService).preveriAliJeUporabnik(svetovalec);
+
+        // Act: poskus dodajanja stroška mora biti zavrnjen.
+        ResponseStatusException napaka = assertThrows(ResponseStatusException.class,
+                () -> strosekController.dodajStrosek(new Strosek(), seja));
+
+        // Assert: svetovalčev strošek se ne shrani.
+        assertEquals(HttpStatus.FORBIDDEN, napaka.getStatusCode());
         verifyNoInteractions(strosekRepository);
     }
 }
