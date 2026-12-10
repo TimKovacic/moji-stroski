@@ -169,6 +169,13 @@ moji-stroski/
 │   │   │       └── application.properties
 │   │   └── test/
 │   │       └── java/si/student/backend/
+│   │           ├── controller/
+│   │           │   ├── StrosekControllerPdfTest.java
+│   │           │   └── StrosekControllerTest.java
+│   │           ├── services/
+│   │           │   ├── NasvetServiceTest.java
+│   │           │   ├── PrijavaServiceTest.java
+│   │           │   └── ProracunServiceTest.java
 │   │           └── BackendApplicationTests.java
 │   ├── mvnw
 │   ├── mvnw.cmd
@@ -197,6 +204,8 @@ moji-stroski/
 ├── database/
 │   ├── docker-compose.yml
 │   └── .env.example
+├── testiranje/
+│   └── porocilo_testiranja.md
 ├── postman/
 │   ├── collections/
 │   ├── documents/
@@ -216,6 +225,7 @@ moji-stroski/
 | `database` | konfiguracija podatkovne baze (Docker Compose) |
 | `postman` | zbirke in konfiguracije za testiranje API-ja |
 | `docs` | dokumentacija (uporabniške zgodbe, razredni diagram) |
+| `testiranje` | poročilo o unit testiranju zaledja |
 
 ## Zahteve za namestitev
 
@@ -620,18 +630,41 @@ Pri razvoju projekta upoštevamo naslednje standarde:
 
 ## Testiranje
 
-Dodani so unit testi za zaledje in nova mapa `testiranje/` s poročilom o testiranju.
+Dodana je nova mapa **`testiranje/`** s poročilom o testiranju ter **unit testi za zaledje**.
 
-- Unit testi: `backend/src/test/java/si/student/backend/services/`
-- Poročilo: [testiranje/porocilo_testiranja.md](testiranje/porocilo_testiranja.md)
+- Poročilo o testiranju: [testiranje/porocilo_testiranja.md](testiranje/porocilo_testiranja.md)
+- Unit testi (JUnit 5 in Mockito, brez podatkovne baze):
 
-Zagon testov (v mapi `backend`):
+| Mapa | Testni razred | Funkcionalnost | Odgovorni član |
+|---|---|---|---|
+| `backend/src/test/java/si/student/backend/services/` | `PrijavaServiceTest` | registracija in prijava | Tim Kovačič |
+| `backend/src/test/java/si/student/backend/services/` | `ProracunServiceTest` | proračuni po kategorijah | Tim Kovačič |
+| `backend/src/test/java/si/student/backend/controller/` | `StrosekControllerTest` | povezava stroškov z uporabnikom | Luka Poprask |
+| `backend/src/test/java/si/student/backend/controller/` | `StrosekControllerPdfTest` | izvoz poročila v PDF | Luka Poprask |
+| `backend/src/test/java/si/student/backend/services/` | `NasvetServiceTest` | nasveti finančnega svetovalca (PU-08) | Klemen Kovač |
 
-```bash
-./mvnw test
+Zagon vseh unit testov (v mapi `backend`, podatkovna baza ni potrebna):
+
+*Windows (PowerShell):*
+
+```powershell
+.\mvnw.cmd test "-Dtest=*ServiceTest,*ControllerTest,*ControllerPdfTest"
 ```
 
-Test `BackendApplicationTests` zažene celotno aplikacijo, zato mora pri tem ukazu teči podatkovna baza.
+*macOS / Linux:*
+
+```bash
+./mvnw test '-Dtest=*ServiceTest,*ControllerTest,*ControllerPdfTest'
+```
+
+Zagon samo enega testnega razreda, npr. `NasvetServiceTest`:
+
+```bash
+./mvnw test -Dtest=NasvetServiceTest
+```
+
+Ukaz `./mvnw test` brez parametrov zažene tudi `BackendApplicationTests`, ki zažene celotno aplikacijo, zato mora pri tem teči podatkovna baza in biti nastavljen `DB_PASSWORD`.
+
 
 
 ## Diagram primerov uporabe
