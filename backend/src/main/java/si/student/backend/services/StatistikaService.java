@@ -10,6 +10,7 @@ import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.TreeMap;
+import java.util.TreeSet;
 
 import org.springframework.stereotype.Service;
 
@@ -102,6 +103,44 @@ public class StatistikaService {
         List<MesecStatistika> rezultat = new ArrayList<>();
         for (Map.Entry<YearMonth, BigDecimal> vnos : vsote.entrySet()) {
             rezultat.add(new MesecStatistika(vnos.getKey(), vnos.getValue()));
+        }
+
+        return rezultat;
+    }
+
+    // N3: primerjava dveh mesecev po kategorijah (razlika = drugi mesec minus prvi mesec)
+    public List<PrimerjavaKategorije> primerjajMeseca(
+            Uporabnik uporabnik, YearMonth prviMesec, YearMonth drugiMesec) {
+
+        if (prviMesec == null || drugiMesec == null) {
+            throw new IllegalArgumentException("Izbrati je treba oba meseca.");
+        }
+
+        Map<String, BigDecimal> prvi = vsotePoKategorijah(
+                strosekRepository.findByUporabnikAndDatumBetween(
+                        uporabnik, prviMesec.atDay(1), prviMesec.atEndOfMonth()));
+
+        Map<String, BigDecimal> drugi = vsotePoKategorijah(
+                strosekRepository.findByUporabnikAndDatumBetween(
+                        uporabnik, drugiMesec.atDay(1), drugiMesec.atEndOfMonth()));
+
+        // Vse kategorije iz obeh mesecev, po abecedi
+        TreeSet<String> kategorije = new TreeSet<>(prvi.keySet());
+        kategorije.addAll(drugi.keySet());
+
+        List<PrimerjavaKategorije> rezultat = new ArrayList<>();
+
+        for (String kategorija : kategorije) {
+            BigDecimal poraba1 = prvi.getOrDefault(kategorija, BigDecimal.ZERO);
+            BigDecimal poraba2 = drugi.getOrDefault(kategorija, BigDecimal.ZERO);
+            BigDecimal razlika = poraba2.subtract(poraba1);
+
+            // Pri porabi 0 € v prvem mesecu odstotka ni mogoče izračunati
+            BigDecimal sprememba = poraba1.signum() == 0
+                    ? null
+                    : razlika.multiply(STO).divide(poraba1, 2, RoundingMode.HALF_UP);
+
+            rezultat.add(new PrimerjavaKategorije(kategorija, poraba1, poraba2, razlika, sprememba));
         }
 
         return rezultat;

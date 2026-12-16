@@ -2,7 +2,6 @@
 
 **Skupina:** Tim Kovačič, Luka Poprask, Klemen Kovač
 
-
 ## 1. Izbrana uporabniška zgodba
 
 **Kot** uporabnik **želim** pregledovati statistične analize svoje porabe za različna časovna obdobja ter primerjati porabo med kategorijami in meseci, **da** lahko prepoznam svoje finančne navade.
@@ -60,7 +59,11 @@ Povsod velja: ocena (poker) in odgovorni član se vpišeta po izvedenem pokru.
 ## 4. Planning poker
 
 **Navodila:**
-lestvico: Fibonaccijeva števila (1, 2, 3, 5, 8, 13) kot story points.
+1. Določite lestvico, npr. Fibonaccijeva števila (1, 2, 3, 5, 8, 13) kot story points.
+2. Za vsako nalogo vsak član **skrivaj** izbere oceno.
+3. Vsi hkrati pokažete ocene.
+4. Če se ocene razlikujejo, najvišji in najnižji pojasnita svoj razlog, nato glasujete znova.
+5. Ponavljate, dokler se ne uskladite. Končno oceno vpišite v zadnji stolpec.
 
 Ocene so zapisane v vrstnem redu Tim / Luka / Klemen.
 
@@ -84,7 +87,45 @@ Po 1. krogu smo pri N7 razčistili obseg (prikaz brez grafov) in pri N2, N4 in N
 Še bomo dokončali skupaj
 
 ## 6. GitHub Issues in odgovorni člani
-še bo na koncu
+
+GitHub Project: **Moji stroški – Scrum v1 (statistika)** (stolpci Todo, Doing, Done).
+
+| ID | Issue | Odgovoren | Ocena (SP) |
+|---|---|---|---|
+| N1 | [#13 – Poraba po kategorijah](https://github.com/TimKovacic/moji-stroski/issues/13) | Tim Kovačič | 3 |
+| N2 | [#14 – Poraba po mesecih](https://github.com/TimKovacic/moji-stroski/issues/14) | Tim Kovačič | 3 |
+| N3 | [#15 – Primerjava dveh mesecev](https://github.com/TimKovacic/moji-stroski/issues/15) | Tim Kovačič | 3 |
+| N4 |  |  | 3 |
+| N5 |  |  | 3 |
+| N6 |  |  | 3 |
+| N7 |  |  | 3 |
+| N8 |  |  | 5 |
+| N9 |  |  | 1 |
+
 
 ## 7. Podrobnosti implementacije
-Naredi Klemen - spada pod točko N9
+
+### N1–N3: `StatistikaService` (backend)
+
+**Datoteke** (paket `backend/src/main/java/si/student/backend/services/`):
+- `StatistikaService.java` – poslovna logika
+- `KategorijaStatistika.java` – rezultat N1 (kategorija, skupaj, število stroškov, delež v %)
+- `MesecStatistika.java` – rezultat N2 (mesec, skupaj)
+- `PrimerjavaKategorije.java` – rezultat N3 (kategorija, poraba v obeh mesecih, razlika, sprememba v %)
+
+**Podatki:** vsi izračuni uporabljajo obstoječo metodo `StrosekRepository.findByUporabnikAndDatumBetween(uporabnik, od, doDatuma)`. Spremembe podatkovne baze niso potrebne, upoštevani so samo stroški podanega uporabnika.
+
+**Metode:**
+
+| Metoda | Naloga | Pravila izračuna |
+|---|---|---|
+| `poraboPoKategorijah(uporabnik, od, doDatuma)` | N1 | seštevek zneskov po kategorijah; delež = vsota kategorije / skupna poraba × 100, zaokroženo na 2 decimalki (HALF_UP); urejeno padajoče po porabi, pri enaki porabi po abecedi; prazno obdobje vrne prazen seznam; pri skupni porabi 0 € je delež 0,00 |
+| `poraboPoMesecih(uporabnik, od, doDatuma)` | N2 | vsi meseci od meseca začetnega do meseca končnega datuma, tudi tisti brez stroškov (0 €); urejeno naraščajoče |
+| `primerjajMeseca(uporabnik, prviMesec, drugiMesec)` | N3 | združene kategorije iz obeh mesecev (po abecedi); razlika = drugi mesec minus prvi; sprememba v % = razlika / poraba v prvem mesecu × 100 (2 decimalki), pri 0 € v prvem mesecu je `null` |
+
+**Odločitve:**
+- Stroški brez kategorije se združijo pod oznako »Brez kategorije«.
+- Stroški brez zneska se preskočijo.
+- Neveljaven vnos (manjkajoč datum, začetni datum za končnim, manjkajoč mesec) sproži `IllegalArgumentException`. Preslikavo v HTTP 400 naredi kontroler (N4), enako kot pri proračunih.
+
+**Preverjanje:** logiko smo preverili na testnih podatkih (zaokroževanje, prazno obdobje, meseci brez stroškov, meja meseca, tuji stroški).
