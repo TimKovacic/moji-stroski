@@ -3,11 +3,13 @@ package si.student.backend.services;
 import java.math.BigDecimal;
 import java.math.RoundingMode;
 import java.time.LocalDate;
+import java.time.YearMonth;
 import java.util.ArrayList;
 import java.util.Comparator;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.TreeMap;
 
 import org.springframework.stereotype.Service;
 
@@ -70,6 +72,37 @@ public class StatistikaService {
         rezultat.sort(Comparator
                 .comparing(KategorijaStatistika::getSkupaj).reversed()
                 .thenComparing(KategorijaStatistika::getKategorija));
+
+        return rezultat;
+    }
+
+    // N2: skupna poraba za vsak mesec v obdobju (tudi meseci brez stroškov, poraba 0 €)
+    public List<MesecStatistika> poraboPoMesecih(
+            Uporabnik uporabnik, LocalDate od, LocalDate doDatuma) {
+
+        preveriObdobje(od, doDatuma);
+
+        List<Strosek> stroski = strosekRepository
+                .findByUporabnikAndDatumBetween(uporabnik, od, doDatuma);
+
+        // Najprej vsi meseci z 0 €, nato dodamo stroške
+        Map<YearMonth, BigDecimal> vsote = new TreeMap<>();
+        YearMonth zadnji = YearMonth.from(doDatuma);
+        for (YearMonth mesec = YearMonth.from(od); !mesec.isAfter(zadnji); mesec = mesec.plusMonths(1)) {
+            vsote.put(mesec, BigDecimal.ZERO);
+        }
+
+        for (Strosek strosek : stroski) {
+            if (strosek.getZnesek() == null || strosek.getDatum() == null) {
+                continue;
+            }
+            vsote.merge(YearMonth.from(strosek.getDatum()), strosek.getZnesek(), BigDecimal::add);
+        }
+
+        List<MesecStatistika> rezultat = new ArrayList<>();
+        for (Map.Entry<YearMonth, BigDecimal> vnos : vsote.entrySet()) {
+            rezultat.add(new MesecStatistika(vnos.getKey(), vnos.getValue()));
+        }
 
         return rezultat;
     }
