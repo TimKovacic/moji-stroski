@@ -32,8 +32,6 @@ import si.student.backend.repository.NasvetRepository;
 import si.student.backend.repository.OsebaRepository;
 import si.student.backend.repository.PartnerstvoRepository;
 
-// Vsi trije repozitoriji so nadomeščeni z mocki, zato testi ne potrebujejo podatkovne baze.
-// Testiramo samo poslovno logiko v NasvetService: preverjanje vnosa, vloge in partnerstva.
 @ExtendWith(MockitoExtension.class)
 class NasvetServiceTest {
 
@@ -65,16 +63,12 @@ class NasvetServiceTest {
         vnos.setPomembnost("VISOKA");
     }
 
-    // Pomožna metoda: stranka obstaja v bazi in je povezana s svetovalcem
     private void strankaJePovezanaSSvetovalcem() {
         when(osebaRepository.findById(ID_STRANKE)).thenReturn(Optional.of(stranka));
         when(partnerstvoRepository.findByUporabnikAndSvetovalec(stranka, svetovalec))
                 .thenReturn(Optional.of(new Partnerstvo()));
     }
 
-    // Pozitivni scenarij: svetovalec doda nasvet svoji stranki.
-    // Preverimo, da se v bazo shrani očiščena vsebina, pravilna pomembnost (tudi če je
-    // poslana z malimi črkami), datum nastanka ter pravi prejemnik in avtor.
     @Test
     @DisplayName("Svetovalec uspešno doda nasvet svoji stranki")
     void ustvariNasvet_veljavniPodatki_shraniNasvet() {
@@ -85,7 +79,6 @@ class NasvetServiceTest {
 
         NasvetPregled rezultat = nasvetService.ustvariNasvet(svetovalec, ID_STRANKE, vnos);
 
-        // Preverimo, kaj je dejansko šlo v bazo
         ArgumentCaptor<Nasvet> shranjen = ArgumentCaptor.forClass(Nasvet.class);
         verify(nasvetRepository).save(shranjen.capture());
         Nasvet nasvet = shranjen.getValue();
@@ -95,13 +88,10 @@ class NasvetServiceTest {
         assertSame(svetovalec, nasvet.getSvetovalec());
         assertNotNull(nasvet.getDatumUstvarjanja());
 
-        // Preverimo še, kaj se vrne frontendu (ime avtorja namesto celotne entitete)
         assertEquals("Sara Horvat", rezultat.getSvetovalec());
         assertEquals(Pomembnost.VISOKA, rezultat.getPomembnost());
     }
 
-    // Negativni scenarij: prazna vsebina (null, "", samo presledki ali tabulator) se zavrne.
-    // Nasvet se ne sme shraniti, uporabnik dobi napako 400 z jasnim sporočilom.
     @ParameterizedTest(name = "neveljavna vsebina: \"{0}\"")
     @NullAndEmptySource
     @ValueSource(strings = {"   ", "\t"})
@@ -117,8 +107,6 @@ class NasvetServiceTest {
         verify(nasvetRepository, never()).save(any());
     }
 
-    // Mejni primeri dolžine: 1000 znakov je še dovoljenih, 1001 ne več.
-    // Pri dovoljeni dolžini se nasvet shrani, pri predolgi pa vrne napako 400.
     @ParameterizedTest(name = "dolžina {0} znakov -> dovoljeno: {1}")
     @CsvSource({
             "1, true",
@@ -144,8 +132,6 @@ class NasvetServiceTest {
         }
     }
 
-    // Negativni scenarij: manjkajoča ali neznana pomembnost se zavrne z napako 400.
-    // Dovoljene so samo vrednosti NIZKA, SREDNJA in VISOKA.
     @ParameterizedTest(name = "neveljavna pomembnost: \"{0}\"")
     @NullAndEmptySource
     @ValueSource(strings = {"NUJNO", "srednje", "3"})
@@ -160,8 +146,6 @@ class NasvetServiceTest {
         verify(nasvetRepository, never()).save(any());
     }
 
-    // Negativni scenarij: svetovalec ne sme dati nasveta uporabniku, ki ni njegova stranka.
-    // Pričakujemo napako 403 in nobenega zapisa v bazo.
     @Test
     @DisplayName("Nasvet uporabniku, ki ni stranka svetovalca, je zavrnjen")
     void ustvariNasvet_uporabnikNiStranka_vrzeNapako() {
@@ -177,8 +161,6 @@ class NasvetServiceTest {
         verify(nasvetRepository, never()).save(any());
     }
 
-    // Negativni scenarij: nasvet za uporabnika, ki ne obstaja (več), vrne napako 404.
-    // Tudi če ID pripada drugemu svetovalcu (ne uporabniku), ga obravnavamo kot neobstoječega.
     @ParameterizedTest(name = "oseba z ID-jem ni uporabnik: {0}")
     @ValueSource(booleans = {true, false})
     void ustvariNasvet_uporabnikNeObstaja_vrzeNapako(boolean idPripadaSvetovalcu) {
@@ -195,8 +177,6 @@ class NasvetServiceTest {
         verify(nasvetRepository, never()).save(any());
     }
 
-    // Negativni scenarij: navaden uporabnik ne sme dodajati nasvetov (napaka 403).
-    // Preverjanje vloge se zgodi pred vsem ostalim, zato se baza sploh ne kliče.
     @Test
     @DisplayName("Navaden uporabnik ne more dodati nasveta")
     void ustvariNasvet_prijavljenUporabnikNiSvetovalec_vrzeNapako() {
@@ -208,8 +188,6 @@ class NasvetServiceTest {
         verify(nasvetRepository, never()).save(any());
     }
 
-    // Pozitivni scenarij: uporabnik vidi svoje nasvete v vrstnem redu, ki ga vrne baza
-    // (od najnovejšega naprej), vsak z imenom avtorja.
     @Test
     @DisplayName("Uporabnik vidi svoje nasvete z imenom svetovalca")
     void mojiNasveti_uporabnikImaNasvete_vrneSeznam() {
@@ -228,7 +206,6 @@ class NasvetServiceTest {
         assertEquals("Sara Horvat", rezultat.get(0).getSvetovalec());
     }
 
-    // Negativni scenarij: svetovalec ne more brati "mojih nasvetov" (to je pogled uporabnika).
     @Test
     @DisplayName("Svetovalec nima dostopa do pogleda Moji nasveti")
     void mojiNasveti_svetovalec_vrzeNapako() {
@@ -238,8 +215,6 @@ class NasvetServiceTest {
         assertEquals(HttpStatus.FORBIDDEN, napaka.getStatusCode());
     }
 
-    // Pozitivni in negativni scenarij brisanja: svetovalec lahko izbriše samo svoj nasvet.
-    // Če nasvet ni njegov, ga repozitorij ne najde -> napaka 404 in nič se ne izbriše.
     @ParameterizedTest(name = "nasvet je od tega svetovalca: {0}")
     @ValueSource(booleans = {true, false})
     void izbrisiNasvet_glede_na_avtorja(boolean jeAvtor) {
@@ -260,7 +235,6 @@ class NasvetServiceTest {
         }
     }
 
-    // Pomožna metoda za pripravo nasveta, ki ga je stranki napisala svetovalka Sara
     private Nasvet ustvariNasvet(String vsebina, Pomembnost pomembnost, LocalDateTime datum) {
         Nasvet nasvet = new Nasvet();
         nasvet.setVsebina(vsebina);
