@@ -30,7 +30,6 @@ function NasvetiStranke({ stranka }) {
     setNapaka('')
     setObvestilo('')
 
-    // preverjanje vnosa na frontendu
     if (vsebina.trim() === '') {
       setNapaka('Vsebina nasveta je obvezna.')
       return
