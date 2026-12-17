@@ -29,6 +29,7 @@ Spletna aplikacija za beleženje, pregledovanje, urejanje in analiziranje osebni
 
 - [Uporabniške zgodbe in kriteriji sprejemljivosti (naloga 6)](docs/user-stories.md)
 - [Uporabniške zgodbe in kriteriji sprejemljivosti (naloga 8)](docs/user-stories_v2.md)
+- [Scrum v1 – statistične analize porabe](docs/scrum_v1.md)
 
 ## Sodelujoči
 
@@ -152,12 +153,14 @@ moji-stroski/
 │   │   ├── main/
 │   │   │   ├── java/si/student/backend/
 │   │   │   │   ├── controller/
+│   │   │   │   │   ├── StatistikaController.java,
 │   │   │   │   │   ├── ProracunController.java
 │   │   │   │   │   └── StrosekController.java
 │   │   │   │   ├── repository/
 │   │   │   │   │   ├── ProracunRepository.java
 │   │   │   │   │   └── StrosekRepository.java
 │   │   │   │   ├── services/
+│   │   │   │   │   ├── StatistikaService.java,
 │   │   │   │   │   ├── Proracun.java
 │   │   │   │   │   ├── ProracunPregled.java
 │   │   │   │   │   ├── ProracunService.java
@@ -170,9 +173,11 @@ moji-stroski/
 │   │   └── test/
 │   │       └── java/si/student/backend/
 │   │           ├── controller/
+│   │           │   ├── StatistikaControllerTest.java,
 │   │           │   ├── StrosekControllerPdfTest.java
 │   │           │   └── StrosekControllerTest.java
 │   │           ├── services/
+│   │           │   ├── StatistikaServiceTest.java,
 │   │           │   ├── NasvetServiceTest.java
 │   │           │   ├── PrijavaServiceTest.java
 │   │           │   └── ProracunServiceTest.java
@@ -183,12 +188,20 @@ moji-stroski/
 ├── DPU/
 │   └── DPU.png
 ├── docs/
+│   ├── scrum_v1.md.
 │   ├── user-stories.md
+│   ├── user-stories_v2.md
 │   ├── razredni_diagram.drawio
 │   └── razredni_diagram.png
 ├── frontend/
 │   ├── public/
 │   ├── src/
+│   │   ├── pages/
+│   │   │   ├── Statistika.jsx
+│   │   │   ├── StatistikaKategorije.jsx
+│   │   │   ├── MesecnaStatistika.jsx
+│   │   │   ├── PrimerjavaMesecev.jsx
+│   │   │   └── statistikaFormat.js
 │   │   ├── assets/
 │   │   ├── services/
 │   │   │   └── api.js
@@ -224,7 +237,7 @@ moji-stroski/
 | `frontend` | uporabniški vmesnik (React + Vite) |
 | `database` | konfiguracija podatkovne baze (Docker Compose) |
 | `postman` | zbirke in konfiguracije za testiranje API-ja |
-| `docs` | dokumentacija (uporabniške zgodbe, razredni diagram) |
+| `docs` | dokumentacija (uporabniške zgodbe, razredni diagram, Scrum v1) |
 | `testiranje` | poročilo o unit testiranju zaledja |
 
 ## Zahteve za namestitev
@@ -464,7 +477,10 @@ Aplikacija omogoča:
 - prikaz števila zabeleženih stroškov,
 - analizo stroškov v izbranem časovnem obdobju,
 - filtriranje analize po kategoriji,
-- prikaz skupne porabe za izbrano obdobje.
+- prikaz skupne porabe za izbrano obdobje,
+- pregled porabe po kategorijah (vsota, število stroškov in delež v %),
+- pregled porabe po mesecih v izbranem obdobju (tudi meseci brez stroškov),
+- primerjavo porabe po kategorijah med dvema mesecema (razlika v € in sprememba v %).
 
 Pri vnosu stroška uporabnik določi opis, znesek, kategorijo in datum.
 
@@ -516,6 +532,14 @@ Nasveti finančnega svetovalca – PU-08 (osnovni naslov `http://localhost:8080/
 | POST | `/api/nasveti/stranke/{uporabnikId}` | Svetovalec doda nasvet stranki (`{"vsebina": "...", "pomembnost": "NIZKA/SREDNJA/VISOKA"}`). Ob praznem nasvetu ali neveljavni pomembnosti vrne 400. |
 | DELETE | `/api/nasveti/{id}` | Svetovalec izbriše svoj nasvet. Če nasvet ne obstaja ali ni njegov, vrne 404. |
 
+Statistika porabe – Scrum v1 (osnovni naslov `http://localhost:8080/api/statistika`):
+
+| HTTP metoda | Endpoint | Opis |
+|---|---|---|
+| GET | `/api/statistika/kategorije?od=&do=` | Poraba po kategorijah v obdobju: vsota, število stroškov in delež v %. Urejeno od največje porabe. |
+| GET | `/api/statistika/meseci?od=&do=` | Skupna poraba za vsak mesec v obdobju, tudi 0 za mesece brez stroškov. |
+| GET | `/api/statistika/primerjava?prviMesec=&drugiMesec=` | Poraba po kategorijah v obeh mesecih, razlika v € in sprememba v %. |
+
 
 ### Primer JSON podatkov za dodajanje stroška
 
@@ -552,6 +576,69 @@ Odgovor vsebuje seznam stroškov v obdobju in njihovo vsoto:
 Če je začetni datum (`od`) za končnim (`do`), API vrne napako 400 z opisom »Začetni datum ne sme biti za končnim datumom«.
 
 Za pregled in testiranje API-ja lahko uporabimo Swagger UI ali Postman (zbirka je v mapi `postman/`).
+
+### Statistika porabe
+
+Vsi trije endpointi vrnejo podatke samo za prijavljenega uporabnika. Neprijavljen uporabnik dobi napako 401, finančni svetovalec pa 403.
+
+| Parameter | Endpoint | Obvezen | Opis |
+|---|---|---|---|
+| `od` | `kategorije`, `meseci` | da | začetni datum v obliki `YYYY-MM-DD` |
+| `do` | `kategorije`, `meseci` | da | končni datum v obliki `YYYY-MM-DD` |
+| `prviMesec` | `primerjava` | da | prvi mesec v obliki `YYYY-MM` |
+| `drugiMesec` | `primerjava` | da | drugi mesec v obliki `YYYY-MM` |
+
+**Poraba po kategorijah**
+
+```text
+GET /api/statistika/kategorije?od=2026-11-01&do=2026-12-31
+```
+
+```json
+[
+  { "kategorija": "Hrana", "skupaj": 120.50, "steviloStroskov": 4, "delez": 60.25 },
+  { "kategorija": "Prevoz", "skupaj": 79.50, "steviloStroskov": 2, "delez": 39.75 }
+]
+```
+
+**Poraba po mesecih**
+
+```text
+GET /api/statistika/meseci?od=2026-10-01&do=2026-12-31
+```
+
+```json
+[
+  { "mesec": "2026-10", "skupaj": 0 },
+  { "mesec": "2026-11", "skupaj": 80.00 },
+  { "mesec": "2026-12", "skupaj": 120.00 }
+]
+```
+
+**Primerjava dveh mesecev**
+
+```text
+GET /api/statistika/primerjava?prviMesec=2026-11&drugiMesec=2026-12
+```
+
+```json
+[
+  { "kategorija": "Hrana", "porabaPrviMesec": 50.00, "porabaDrugiMesec": 80.00, "razlika": 30.00, "spremembaOdstotek": 60.00 },
+  { "kategorija": "Zabava", "porabaPrviMesec": 0, "porabaDrugiMesec": 25.00, "razlika": 25.00, "spremembaOdstotek": null }
+]
+```
+
+Razlika je poraba v drugem mesecu minus poraba v prvem mesecu. Če je poraba v prvem mesecu 0 €, je `spremembaOdstotek` enak `null`, v aplikaciji pa je prikazan kot »–«. Stroški brez kategorije so združeni pod »Brez kategorije«.
+
+Možne napake:
+
+| Status | Kdaj |
+|---|---|
+| 400 | manjka parameter, napačna oblika datuma ali meseca, začetni datum je za končnim |
+| 401 | uporabnik ni prijavljen |
+| 403 | prijavljen je finančni svetovalec |
+
+Za obdobje brez stroškov endpointi vrnejo 200 in prazen seznam (pri `meseci` vse mesece z 0). Primeri klicev za Postman so v mapi `postman/collections/N4`.
 
 ## Navodila za razvijalce
 

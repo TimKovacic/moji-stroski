@@ -95,13 +95,14 @@ GitHub Project: **Moji stroški – Scrum v1 (statistika)** (stolpci Todo, Doing
 | N1 | [#13 – Poraba po kategorijah](https://github.com/TimKovacic/moji-stroski/issues/13) | Tim Kovačič | 3 |
 | N2 | [#14 – Poraba po mesecih](https://github.com/TimKovacic/moji-stroski/issues/14) | Tim Kovačič | 3 |
 | N3 | [#15 – Primerjava dveh mesecev](https://github.com/TimKovacic/moji-stroski/issues/15) | Tim Kovačič | 3 |
-| N4 |  |  | 3 |
-| N5 |  |  | 3 |
-| N6 |  |  | 3 |
-| N7 |  |  | 3 |
-| N8 |  |  | 5 |
-| N9 |  |  | 1 |
+| N4 | [#16 – StatistikaController](https://github.com/TimKovacic/moji-stroski/issues/16) | Luka Poprask | 3 |
+| N5 | [#17 – Unit testi za StatistikaService](https://github.com/TimKovacic/moji-stroski/issues/17) | Luka Poprask | 3 |
+| N6 | [#18 – Zavihek »Statistika«](https://github.com/TimKovacic/moji-stroski/issues/18) | Luka Poprask | 3 |
+| N7 | [#19 – Prikaz po kategorijah](https://github.com/TimKovacic/moji-stroski/issues/19) | Klemen Kovač | 3 |
+| N8 | [#20 – Prikaz po mesecih in primerjava](https://github.com/TimKovacic/moji-stroski/issues/20) | Klemen Kovač | 5 |
+| N9 | [#21 – Dokumentacija](https://github.com/TimKovacic/moji-stroski/issues/21) | Klemen Kovač | 1 |
 
+**Skupaj po članih:** Tim Kovačič 9 SP, Luka Poprask 9 SP, Klemen Kovač 9 SP.
 
 ## 7. Podrobnosti implementacije
 
@@ -129,3 +130,25 @@ GitHub Project: **Moji stroški – Scrum v1 (statistika)** (stolpci Todo, Doing
 - Neveljaven vnos (manjkajoč datum, začetni datum za končnim, manjkajoč mesec) sproži `IllegalArgumentException`. Preslikavo v HTTP 400 naredi kontroler (N4), enako kot pri proračunih.
 
 **Preverjanje:** logiko smo preverili na testnih podatkih (zaokroževanje, prazno obdobje, meseci brez stroškov, meja meseca, tuji stroški).
+
+
+
+
+### N7–N8: prikaz statistike (frontend)
+
+**Datoteke** (`frontend/src/pages/`):
+- `StatistikaKategorije.jsx` – tabela porabe po kategorijah (N7)
+- `MesecnaStatistika.jsx` – tabela porabe po mesecih (N8)
+- `PrimerjavaMesecev.jsx` – tabela primerjave dveh mesecev (N8)
+- `statistikaFormat.js` – skupne funkcije za prikaz zneskov (`12,50 €`), odstotkov (`25,00 %`) in imen mesecev (`november 2026`)
+
+Komponente dobijo podatke od strani `Statistika.jsx` (N6) in same ne kličejo API-ja.
+
+**Odločitve:**
+- Prikaz je v tabelah, brez knjižnic za grafe.
+- Pri primerjavi je povečanje porabe označeno rdeče, zmanjšanje zeleno; pri porabi 0 € v prvem mesecu je sprememba prikazana kot »–«.
+- Pod tabelo kategorij je prikazana skupna poraba v obdobju.
+
+### N9: dokumentacija
+
+V README so dodani novi endpointi s parametri, primeri odgovorov in napakami, nove funkcionalnosti, posodobljena struktura projekta in povezava na ta dokument.
