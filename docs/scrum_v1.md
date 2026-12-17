@@ -134,9 +134,9 @@ Ocenjevanje je bilo izvedeno ročno: _ (opišite postopek, npr. vsak član je oc
 
 ### Povzetek ocene
 
-- **Najmočnejše prakse:** _
-- **Najšibkejše prakse:** _
-- **Predlagane izboljšave specifikacije:** _
+- **Najmočnejše prakse:** E1 in P2
+- **Najšibkejše prakse:** P1
+- **Predlagane izboljšave specifikacije:** Nadzor odvisnosti, specifikacije testov in tveganja.
 
 ## 6. GitHub Issues in odgovorni člani
 
