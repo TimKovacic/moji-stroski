@@ -8,7 +8,7 @@
 
 **Izhodišče v aplikaciji:** `GET /api/stroski/analiza` že vrne seznam stroškov in njihovo vsoto za izbrano obdobje in kategorijo. Nova zgodba to razširi na razčlenitev po kategorijah in mesecih ter na primerjavo. Sprememb podatkovne baze ni, ker se vse izračuna iz obstoječih stroškov (`opis`, `znesek`, `kategorija`, `datum`, `uporabnik`).
 
-## 2. Sprejemni kriteriji (osnutek, pregledajte jih in popravite)
+## 2. Sprejemni kriteriji
 
 **AC-01 – Poraba po kategorijah**
 - **Given:** Prijavljeni uporabnik ima evidentirane stroške v več kategorijah.
