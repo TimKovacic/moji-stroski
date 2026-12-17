@@ -30,4 +30,28 @@ export const nasvetApi = axios.create({
     withCredentials: true
 });
 
+// Statistične analize porabe (Scrum v1, N6)
+export const statistikaApi = axios.create({
+    baseURL: 'http://localhost:8080/api/statistika',
+    withCredentials: true
+});
+
+// Poraba po kategorijah v obdobju; datuma v obliki 'YYYY-MM-DD'
+export async function pridobiPoraboPoKategorijah(od, doDatuma) {
+    const odgovor = await statistikaApi.get('/kategorije', { params: { od, do: doDatuma } });
+    return odgovor.data;
+}
+
+// Poraba po mesecih v obdobju (tudi meseci z 0 €)
+export async function pridobiPoraboPoMesecih(od, doDatuma) {
+    const odgovor = await statistikaApi.get('/meseci', { params: { od, do: doDatuma } });
+    return odgovor.data;
+}
+
+// Primerjava dveh mesecev po kategorijah; meseca v obliki 'YYYY-MM'
+export async function pridobiPrimerjavoMesecev(prviMesec, drugiMesec) {
+    const odgovor = await statistikaApi.get('/primerjava', { params: { prviMesec, drugiMesec } });
+    return odgovor.data;
+}
+
 export default api;

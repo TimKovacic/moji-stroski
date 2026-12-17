@@ -360,6 +360,11 @@ footer {
   gap: 16px;
 }
 
+/* Statistika (N6): dve polji + gumb */
+.statistika-obrazec {
+  grid-template-columns: repeat(2, minmax(0, 1fr)) auto;
+}
+
 .analiza-polje {
   display: flex;
   flex-direction: column;

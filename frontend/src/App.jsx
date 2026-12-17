@@ -7,6 +7,7 @@ import Registracija from './pages/Registracija'
 import { prijavaApi } from './services/api'
 import Partnerstva from './pages/Partnerstva'
 import MojiNasveti from './pages/MojiNasveti'
+import Statistika from './pages/Statistika'
 
 //pridobivanje danasnjega datuma
 function danesnjiDatum() {
@@ -432,6 +433,14 @@ function App() {
 
               <button
                   type="button"
+                  className={aktivnaStran === 'statistika' ? 'navigacija-gumb aktiven' : 'navigacija-gumb'}
+                  onClick={() => setAktivnaStran('statistika')}
+              >
+                Statistika
+              </button>
+
+              <button
+                  type="button"
                   className={aktivnaStran === 'partnerstva' ? 'navigacija-gumb aktiven' : 'navigacija-gumb'}
                   onClick={() => setAktivnaStran('partnerstva')}
               >
@@ -463,6 +472,10 @@ function App() {
         
         {prijavljenaOseba.vloga === 'UPORABNIK' && aktivnaStran === 'nasveti' && (
           <MojiNasveti />
+        )}
+
+        {prijavljenaOseba.vloga === 'UPORABNIK' && aktivnaStran === 'statistika' && (
+          <Statistika />
         )}
 
         {prijavljenaOseba.vloga === 'UPORABNIK' && aktivnaStran === 'stroski' && (
