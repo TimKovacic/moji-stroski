@@ -88,9 +88,9 @@ GitHub Project: **Moji stroški – Scrum v1 (statistika)** (stolpci Todo, Doing
 | N1 | [#13 – Poraba po kategorijah](https://github.com/TimKovacic/moji-stroski/issues/13) | Tim Kovačič | 3 |
 | N2 | [#14 – Poraba po mesecih](https://github.com/TimKovacic/moji-stroski/issues/14) | Tim Kovačič | 3 |
 | N3 | [#15 – Primerjava dveh mesecev](https://github.com/TimKovacic/moji-stroski/issues/15) | Tim Kovačič | 3 |
-| N4 | [](https://github.com/TimKovacic/moji-stroski/issues/16) | Luka Poprask | 3 |
-| N5 | [](https://github.com/TimKovacic/moji-stroski/issues/17) | Luka Poprask | 3 |
-| N6 | [](https://github.com/TimKovacic/moji-stroski/issues/18) | Luka Poprask | 3 |
+| N4 | [#16 – StatistikaController](https://github.com/TimKovacic/moji-stroski/issues/16) | Luka Poprask | 3 |
+| N5 | [#17 – Unit testi za StatistikaService](https://github.com/TimKovacic/moji-stroski/issues/17) | Luka Poprask | 3 |
+| N6 | [#18 – Zavihek »Statistika«](https://github.com/TimKovacic/moji-stroski/issues/18) | Luka Poprask | 3 |
 | N7 | [#19 – Prikaz po kategorijah](https://github.com/TimKovacic/moji-stroski/issues/19) | Klemen Kovač | 3 |
 | N8 | [#20 – Prikaz po mesecih in primerjava](https://github.com/TimKovacic/moji-stroski/issues/20) | Klemen Kovač | 5 |
 | N9 | [#21 – Dokumentacija](https://github.com/TimKovacic/moji-stroski/issues/21) | Klemen Kovač | 1 |
