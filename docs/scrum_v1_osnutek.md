@@ -98,9 +98,9 @@ GitHub Project: **Moji stroški – Scrum v1 (statistika)** (stolpci Todo, Doing
 | N4 | [](https://github.com/TimKovacic/moji-stroski/issues/16) | Luka Poprask | 3 |
 | N5 | [](https://github.com/TimKovacic/moji-stroski/issues/17) | Luka Poprask | 3 |
 | N6 | [](https://github.com/TimKovacic/moji-stroski/issues/18) | Luka Poprask | 3 |
-| N7 |  |  | 3 |
-| N8 |  |  | 5 |
-| N9 |  |  | 1 |
+| N7 | [#19 – Prikaz po kategorijah](https://github.com/TimKovacic/moji-stroski/issues/19) | Klemen Kovač | 3 |
+| N8 | [#20 – Prikaz po mesecih in primerjava](https://github.com/TimKovacic/moji-stroski/issues/20) | Klemen Kovač | 5 |
+| N9 | [#21 – Dokumentacija](https://github.com/TimKovacic/moji-stroski/issues/21) | Klemen Kovač | 1 |
 
 **Skupaj po članih:** Tim Kovačič 9 SP, Luka Poprask 9 SP, Klemen Kovač 9 SP.
 
