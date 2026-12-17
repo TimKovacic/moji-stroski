@@ -4,6 +4,7 @@ import {
   pridobiPoraboPoMesecih,
   pridobiPrimerjavoMesecev,
 } from '../services/api'
+import StatistikaKategorije from './StatistikaKategorije' //za N7
 
 const NI_STROSKOV = 'Za izbrano obdobje ni stroškov.'
 
@@ -143,10 +144,10 @@ function Statistika() {
             {kategorije.length === 0 ? (
               <p>{NI_STROSKOV}</p>
             ) : (
-              // N7 in N8 tu dodata tabelo po kategorijah in tabelo po mesecih
-              <p>
-                Naloženo: {kategorije.length} kategorij, {meseci?.length ?? 0} mesecev.
-              </p>
+              // N7: tabela porabe po kategorijah
+              <>
+                <StatistikaKategorije kategorije={kategorije} />
+              </>
             )}
           </div>
         )}

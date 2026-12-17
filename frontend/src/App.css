@@ -936,3 +936,18 @@ button:focus-visible {
 .nasvet.pomembnost-visoka {
   border-left-color: #c94a4a;
 }
+
+
+/* Statistika (N7, N8): tabele po kategorijah, mesecih in primerjava */
+.statistika-blok {
+  margin-top: 20px;
+}
+
+.statistika-blok h4 {
+  margin: 0 0 10px;
+}
+
+.statistika-skupaj {
+  margin-top: 12px;
+  text-align: right;
+}
