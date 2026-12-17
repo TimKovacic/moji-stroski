@@ -84,7 +84,59 @@ Po 1. krogu smo pri N7 razčistili obseg (prikaz brez grafov) in pri N2, N4 in N
 **Skupaj:** 27 story points
 
 ## 5. Ocena specifikacije po okvirju EPIC
-Še bomo dokončali skupaj
+
+Ocenjevali smo specifikacijo zgodbe »Statistične analize porabe« (razdelki 1–3 in 7).
+Izbrani dimenziji: **Expressive (E)** in **Precise (P)**.
+Lestvica: 1 – sploh se ne strinjam, 2 – ne strinjam se, 3 – niti se strinjam niti se ne strinjam, 4 – strinjam se, 5 – popolnoma se strinjam.
+Ocenjevanje je bilo izvedeno ročno: _ (opišite postopek, npr. vsak član je ocenil sam, nato smo se uskladili).
+
+### Expressive (E) – jasnost in nedvoumnost
+
+| ID | Praksa | Ocena | Utemeljitev |
+|---|---|---|---|
+| **E1** | **Unambiguous (nedvoumnost)** | | |
+| E1.1 | Explicit Clarification-Seeking | 2 | V poročilu scrum-a nismo bili zelo specifični glede dogajanja na sestanku in dogovorov. |
+| E1.2 | Quantified / Measurable Requirements | 4 | Večina AC-jev JE merljiva, ne pa vsi. Primer je AC-05: "ustrezno sporočilo" |
+| E1.3 | Bounded Vocabulary & Enumerated Definitions | 5 | `README.md` vsebuje besednjak s pojmi. |
+| E1.4 | Normative & Structural Consistency | 5 | AC so konsistentno strukturirani.  |
+| E1.5 | Explicit Scope & Verification Boundaries | 3 | User story ni bil dovolj ekspliciten - vprašanje o grafih ipd. |
+| **E2** | **Singular (posamičnost)** | | |
+| E2.1 | Atomic Functional & Behavioral Statements | 3 | AC opisujejo več stvari hkrati, lahko bi bili še bolj atomarni. |
+| E2.2 | Singular Architecture & Design Facts | 5 | Arhitektura je konsistentna čez projekt. |
+| E2.3 | Isolated Risk, Assumption, Edge-Case & Constraint Entries | 4 | Soočanje z robnimi primeri je enotno, a bi lahko bilo bolj sistematično. Npr.: razdelek v poročilih. |
+| E2.4 | Singular Definitional, Scenario & Relational Statements | 3 | Neenakomerno opisovanje relacij in scenarijev. |
+| E2.5 | Singular Security & Privacy Properties | 2 | Ni veliko mišljenega na področju varnosti, priporočen vpogled. |
+| **E3** | **Verifiable (preverljivost)** | | |
+| E3.1 | Verification Criteria & Measurable Outcomes | 4 | AC imajo preverljive ampak ne vedno merljive definicije pripravljenosti (definition of ready) |
+| E3.2 | Verification Scenarios & Validation Methods | 1 | Testi so izbrani in implementirani po občutku. "Vsaj 4 testi" ne opisuje katerih ali kakšnih. |
+| E3.3 | Comprehensive Verification Coverage | 3 | Nekateri testi ne pokrivajo tako backenda kot frontenda. |
+| E3.4 | Verification Completion & Readiness | 5 | Dosledno dokumentiranje razvoja, zaprti issues in pretok skozi TO-DO - DOING - DONE tabelo |
+
+**Povprečje E1:** 3,8 **Povprečje E2:** 3,4 **Povprečje E3:** 3,25 **Skupaj E:** 3,5
+
+### Precise (P) – natančnost in popolnost
+
+| ID | Praksa | Ocena | Utemeljitev |
+|---|---|---|---|
+| **P1** | **Dependency Control (nadzor odvisnosti)** | | |
+| P1.1 | Declared Assumptions & Dependencies | 4 | Predpostavke so, ampak niso vse merljive ali specifične. |
+| P1.2 | Explicit Constraint & Scope Boundaries | 3 | Omejitve niso eksplicitne, lahko bi bile bolj. |
+| P1.3 | Requirement/Task-Level Dependency & Risk Traceability | 3 | Odvisnosti so dokumentirane, tveganja pa ne. |
+| P1.4 | Dependency Verification & Failure-Mode Handling | 2 | Dokumentacije ne obravnava napake tipa `500`. |
+| **P2** | **Complete (popolnost)** | | |
+| P2.1 | Functional and User Requirement Coverage | 5 | AC pokrivajo vse, kar opisuje user story. |
+| P2.2 | Exceptional Behavior & Scope Definition | 4 | Definirane omejitve, a ne vse. |
+| P2.3 | Technical, Operational & Quality Constraints | 1 | Nefunkcionalne omejitve niso obravnavane. |
+| P2.4 | Dependency & Delivery Planning | 5 | Planiranje je dokumentirano. |
+| P2.5 | Specification Completeness Management | 4 | User story implementacija je dokončna. EPIC bi lahko bil obširnejši. |
+
+**Povprečje P1:** 3 **Povprečje P2:** 3,8 **Skupaj P:** 3,4
+
+### Povzetek ocene
+
+- **Najmočnejše prakse:** _
+- **Najšibkejše prakse:** _
+- **Predlagane izboljšave specifikacije:** _
 
 ## 6. GitHub Issues in odgovorni člani
 
@@ -95,9 +147,9 @@ GitHub Project: **Moji stroški – Scrum v1 (statistika)** (stolpci Todo, Doing
 | N1 | [#13 – Poraba po kategorijah](https://github.com/TimKovacic/moji-stroski/issues/13) | Tim Kovačič | 3 |
 | N2 | [#14 – Poraba po mesecih](https://github.com/TimKovacic/moji-stroski/issues/14) | Tim Kovačič | 3 |
 | N3 | [#15 – Primerjava dveh mesecev](https://github.com/TimKovacic/moji-stroski/issues/15) | Tim Kovačič | 3 |
-| N4 | [](https://github.com/TimKovacic/moji-stroski/issues/16) | Luka Poprask | 3 |
-| N5 | [](https://github.com/TimKovacic/moji-stroski/issues/17) | Luka Poprask | 3 |
-| N6 | [](https://github.com/TimKovacic/moji-stroski/issues/18) | Luka Poprask | 3 |
+| N4 | [#16 – StatistikaController s tremi endpointi](https://github.com/TimKovacic/moji-stroski/issues/16) | Luka Poprask | 3 |
+| N5 | [#17 – Unit testi za StatistikaService](https://github.com/TimKovacic/moji-stroski/issues/17) | Luka Poprask | 3 |
+| N6 | [#18 – Zavihek »Statistika« z izbiro obdobja](https://github.com/TimKovacic/moji-stroski/issues/18) | Luka Poprask | 3 |
 | N7 |  |  | 3 |
 | N8 |  |  | 5 |
 | N9 |  |  | 1 |
