@@ -58,13 +58,6 @@ Povsod velja: ocena (poker) in odgovorni član se vpišeta po izvedenem pokru.
 
 ## 4. Planning poker
 
-**Navodila:**
-1. Določite lestvico, npr. Fibonaccijeva števila (1, 2, 3, 5, 8, 13) kot story points.
-2. Za vsako nalogo vsak član **skrivaj** izbere oceno.
-3. Vsi hkrati pokažete ocene.
-4. Če se ocene razlikujejo, najvišji in najnižji pojasnita svoj razlog, nato glasujete znova.
-5. Ponavljate, dokler se ne uskladite. Končno oceno vpišite v zadnji stolpec.
-
 Ocene so zapisane v vrstnem redu Tim / Luka / Klemen.
 
 | ID | 1. krog | 2. krog | Končna ocena (story points) |
