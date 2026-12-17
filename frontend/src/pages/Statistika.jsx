@@ -5,6 +5,8 @@ import {
   pridobiPrimerjavoMesecev,
 } from '../services/api'
 import StatistikaKategorije from './StatistikaKategorije' //za N7
+import MesecnaStatistika from './MesecnaStatistika' //za N8
+import PrimerjavaMesecev from './PrimerjavaMesecev' //za N8
 
 const NI_STROSKOV = 'Za izbrano obdobje ni stroškov.'
 
@@ -145,8 +147,10 @@ function Statistika() {
               <p>{NI_STROSKOV}</p>
             ) : (
               // N7: tabela porabe po kategorijah
+              // N8: tabela porabe po mesecih
               <>
                 <StatistikaKategorije kategorije={kategorije} />
+                <MesecnaStatistika meseci={meseci ?? []} />
               </>
             )}
           </div>
@@ -184,8 +188,8 @@ function Statistika() {
             {primerjava.length === 0 ? (
               <p>{NI_STROSKOV}</p>
             ) : (
-              // N8 tu doda tabelo primerjave
-              <p>Naloženo: {primerjava.length} kategorij za primerjavo.</p>
+              // N8: primerjava porabe po kategorijah med dvema mesecema
+              <PrimerjavaMesecev primerjava={primerjava} />
             )}
           </div>
         )}

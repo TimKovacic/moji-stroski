@@ -938,7 +938,7 @@ button:focus-visible {
 }
 
 
-/* Statistika (N7, N8): tabele po kategorijah, mesecih in primerjava */
+/*N7 in N8*/
 .statistika-blok {
   margin-top: 20px;
 }
@@ -950,4 +950,12 @@ button:focus-visible {
 .statistika-skupaj {
   margin-top: 12px;
   text-align: right;
+}
+
+.razlika-vec {
+  color: #bf4141;
+}
+
+.razlika-manj {
+  color: #176b52;
 }

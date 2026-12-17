@@ -18,3 +18,12 @@ export function formatirajOdstotek(odstotek) {
     maximumFractionDigits: 2,
   })} %`
 }
+
+// "2026-11" -> "november 2026"
+export function imeMeseca(mesec) {
+  const [leto, stevilka] = mesec.split('-').map(Number)
+  return new Date(leto, stevilka - 1, 1).toLocaleDateString('sl-SI', {
+    month: 'long',
+    year: 'numeric',
+  })
+}
