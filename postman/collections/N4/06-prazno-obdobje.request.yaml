@@ -1,0 +1,6 @@
+$kind: http-request
+name: 06 Prazno obdobje (200, [])
+description: "Pricakovano: 200 in prazen seznam []"
+url: http://localhost:8080/api/statistika/kategorije?od=1990-01-01&do=1990-01-31
+method: GET
+order: 6000

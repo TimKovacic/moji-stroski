@@ -1,0 +1,6 @@
+$kind: http-request
+name: 01 Brez prijave (401)
+description: "Pricakovano: 401 Unauthorized"
+url: http://localhost:8080/api/statistika/kategorije?od=2026-01-01&do=2026-03-31
+method: GET
+order: 1000

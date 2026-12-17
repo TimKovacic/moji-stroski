@@ -1,0 +1,6 @@
+$kind: http-request
+name: 07 Zacetni datum za koncnim (400)
+description: "Pricakovano: 400 Bad Request"
+url: http://localhost:8080/api/statistika/meseci?od=2026-05-01&do=2026-01-01
+method: GET
+order: 7000

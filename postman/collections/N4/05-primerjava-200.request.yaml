@@ -1,0 +1,6 @@
+$kind: http-request
+name: 05 Primerjava mesecev (200)
+description: "Pricakovano: 200, spremembaOdstotek null pri 0 EUR v prvem mesecu"
+url: http://localhost:8080/api/statistika/primerjava?prviMesec=2026-01&drugiMesec=2026-02
+method: GET
+order: 5000

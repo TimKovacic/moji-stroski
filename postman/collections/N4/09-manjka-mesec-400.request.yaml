@@ -1,0 +1,6 @@
+$kind: http-request
+name: 09 Manjka mesec (400)
+description: "Pricakovano: 400 Bad Request"
+url: http://localhost:8080/api/statistika/primerjava?prviMesec=2026-01
+method: GET
+order: 9000

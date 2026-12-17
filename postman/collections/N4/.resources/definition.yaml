@@ -1,0 +1,2 @@
+$kind: collection
+description: "N4 - StatistikaController. Pred zagonom nastavite spremenljivki email in geslo (obstojec uporabnik z vlogo UPORABNIK). Zahtevek 01 mora teci pred prijavo, da vrne 401."

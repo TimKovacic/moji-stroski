@@ -1,0 +1,6 @@
+$kind: http-request
+name: 03 Poraba po kategorijah (200)
+description: "Pricakovano: 200, seznam urejen padajoce po skupaj"
+url: http://localhost:8080/api/statistika/kategorije?od=2026-01-01&do=2026-12-31
+method: GET
+order: 3000

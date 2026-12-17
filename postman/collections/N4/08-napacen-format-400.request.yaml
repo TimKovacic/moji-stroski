@@ -1,0 +1,6 @@
+$kind: http-request
+name: 08 Napacen format datuma (400)
+description: "Pricakovano: 400 Bad Request"
+url: http://localhost:8080/api/statistika/kategorije?od=abc&do=2026-01-31
+method: GET
+order: 8000

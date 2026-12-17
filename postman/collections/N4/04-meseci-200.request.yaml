@@ -1,0 +1,6 @@
+$kind: http-request
+name: 04 Poraba po mesecih (200)
+description: "Pricakovano: 200, 6 mesecev, tudi 0 EUR"
+url: http://localhost:8080/api/statistika/meseci?od=2026-01-01&do=2026-06-30
+method: GET
+order: 4000

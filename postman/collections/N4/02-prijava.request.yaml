@@ -1,0 +1,9 @@
+$kind: http-request
+name: 02 Prijava
+description: "Pricakovano: 200, nastavi se sejni piskotek"
+url: http://localhost:8080/api/prijava/prijava
+method: POST
+body:
+  type: json
+  content: '{"email": "{{email}}", "geslo": "{{geslo}}"}'
+order: 2000
